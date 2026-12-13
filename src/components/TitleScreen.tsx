@@ -13,13 +13,11 @@ import type {
 } from '../shared/achievements';
 import { sanitizeAvatar } from '../shared/avatarUtils';
 import { resolvePlayerAvatarProfile, type RankTier } from '../shared/playerProfile';
-import { createDefaultSquidConfig, sanitizeSquidConfig } from '../shared/squidGame';
-import type { LeaderboardEntry, RoomSummary, SquidGameConfig } from '../shared/types';
+import type { LeaderboardEntry, RoomSummary } from '../shared/types';
 import { useAuth } from '../context/AuthContext';
 import type { PersonalCenterTab } from './PersonalCenterModal';
 import { PlayerAvatar } from './PlayerAvatar';
 import { SeatEntryModal } from './SeatEntryModal';
-import { SquidConfigFields } from './SquidConfigFields';
 
 interface TitleScreenProps {
   initialName: string;
@@ -43,7 +41,7 @@ interface TitleScreenProps {
     startingChips: number;
     turnTimeoutSec: number;
     allowRebuy?: boolean;
-    squidConfig?: Partial<SquidGameConfig>;
+    botAutoReveal?: boolean;
   }) => Promise<RoomSummary | null>;
   onDeleteRoom: (roomId: string) => Promise<void> | void;
   onOpenPersonalCenter: (tab?: PersonalCenterTab) => void;
@@ -115,9 +113,7 @@ export function TitleScreen({
   const [startingChips, setStartingChips] = useState<number>(2000);
   const [turnTimeoutSec, setTurnTimeoutSec] = useState<number>(30);
   const [allowRebuy, setAllowRebuy] = useState<boolean>(true);
-  const [squidConfig, setSquidConfig] = useState<SquidGameConfig>(() =>
-    createDefaultSquidConfig(20)
-  );
+  const [botAutoReveal, setBotAutoReveal] = useState<boolean>(false);
   const [creating, setCreating] = useState(false);
 
   const avatar = sanitizeAvatar(initialAvatar);
@@ -199,14 +195,12 @@ export function TitleScreen({
         startingChips: safeStarting,
         turnTimeoutSec: safeTurnTimeout,
         allowRebuy,
-        squidConfig: squidConfig.enabled
-          ? sanitizeSquidConfig(squidConfig, bb, squidConfig)
-          : undefined,
+        botAutoReveal,
       });
       if (created) {
         setNewTableName('');
         setAllowRebuy(true);
-        setSquidConfig(createDefaultSquidConfig(20));
+        setBotAutoReveal(false);
         setCreateOpen(false);
         openSeatModalForRoom(created.roomId, created.tableName);
       }
@@ -627,62 +621,34 @@ export function TitleScreen({
                 </span>
               </label>
 
-              {/* Multi-dimensional Squid Game Config */}
-              <div className="rounded border border-white/[0.08] bg-[#080A0B]/70 p-3 space-y-3">
-                <label
-                  htmlFor="create-squid-enabled-checkbox"
-                  className="flex items-start gap-2.5 cursor-pointer select-none"
-                >
-                  <input
-                    id="create-squid-enabled-checkbox"
-                    data-testid="create-squid-enabled-checkbox"
-                    type="checkbox"
-                    checked={squidConfig.enabled}
-                    onChange={(e) => {
-                      const nextEnabled = e.target.checked;
-                      const safeBb = Math.max(2, Math.floor(Number(customBb) || 20));
-                      setSquidConfig((prev) =>
-                        sanitizeSquidConfig(
-                          {
-                            enabled: nextEnabled,
-                            ...(nextEnabled && prev.bountyPerSquid === 40 && safeBb !== 20
-                              ? { bountyPerSquid: safeBb * 2 }
-                              : {}),
-                          },
-                          safeBb,
-                          prev
-                        )
-                      );
-                    }}
-                    className="mt-0.5 h-4 w-4 shrink-0 rounded border-white/25 bg-[#101416] accent-[#D4A853] cursor-pointer"
-                  />
-                  <span className="min-w-0 flex-1">
-                    <span className="flex items-center justify-between gap-2 text-xs font-medium text-[#E8EDE9]">
-                      <span>🦑 开启鱿鱼游戏（Squid Game）</span>
-                      <span
-                        className={`text-[10px] font-semibold ${
-                          squidConfig.enabled ? 'text-[#E8CF96]' : 'text-[#7D8882]'
-                        }`}
-                      >
-                        {squidConfig.enabled ? '已开启' : '未开启'}
-                      </span>
-                    </span>
-                    <span className="mt-0.5 block text-[11px] text-[#838D88]">
-                      支持多鱿鱼累进翻倍、站立模式、任意单价与 7-2 彩头，AI 陪练会自动适应泡沫期高压博弈
+              <label
+                htmlFor="create-bot-auto-reveal-checkbox"
+                className="flex items-start gap-2.5 rounded border border-white/[0.08] bg-[#080A0B]/70 px-3 py-2.5 cursor-pointer hover:border-white/[0.16] transition-colors select-none"
+              >
+                <input
+                  id="create-bot-auto-reveal-checkbox"
+                  data-testid="bot-auto-reveal-checkbox"
+                  type="checkbox"
+                  checked={botAutoReveal}
+                  onChange={(e) => setBotAutoReveal(e.target.checked)}
+                  className="mt-0.5 h-4 w-4 shrink-0 rounded border-white/25 bg-[#101416] accent-[#D4A853] cursor-pointer"
+                />
+                <span className="min-w-0 flex-1">
+                  <span className="flex items-center justify-between gap-2 text-xs font-medium text-[#E8EDE9]">
+                    <span>一局结束后 AI 陪练自动亮牌</span>
+                    <span
+                      className={`text-[10px] font-semibold ${
+                        botAutoReveal ? 'text-[#8CC9AA]' : 'text-[#7D8882]'
+                      }`}
+                    >
+                      {botAutoReveal ? '自动亮牌' : '按规则隐藏'}
                     </span>
                   </span>
-                </label>
-
-                {squidConfig.enabled && (
-                  <div className="border-t border-white/[0.06] pt-3">
-                    <SquidConfigFields
-                      value={squidConfig}
-                      bigBlind={Math.max(2, Math.floor(Number(customBb) || 20))}
-                      onChange={setSquidConfig}
-                    />
-                  </div>
-                )}
-              </div>
+                  <span className="mt-0.5 block text-[11px] text-[#838D88]">
+                    开启后每手牌结束时，本手所有 AI 陪练自动展示底牌（含弃牌与偷池），方便复盘
+                  </span>
+                </span>
+              </label>
 
               <button
                 type="submit"
@@ -751,12 +717,10 @@ export function TitleScreen({
                       >
                         {room.allowRebuy === false ? '禁补码' : '可补码'}
                       </span>
-                      {room.squidEnabled && (
+                      {room.botAutoReveal && (
                         <>
                           <span aria-hidden="true">·</span>
-                          <span className="font-mono-num text-[#E8CF96] font-medium">
-                            🦑 鱿鱼 · 单价 {room.squidBounty ?? room.bigBlind * 2}
-                          </span>
+                          <span className="text-[#8CC9AA] font-medium">AI亮牌</span>
                         </>
                       )}
                       <span aria-hidden="true">·</span>

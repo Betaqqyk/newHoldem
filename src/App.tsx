@@ -31,7 +31,6 @@ import type {
   PlayerNudgeEvent,
   RoomSummary,
   ServerWsMessage,
-  SquidGameConfig,
 } from "./shared/types";
 import type { BotChatConfigRequest } from "./components/TableChatPanel";
 import { type ChipActionKind, soundFx } from "./utils/soundFx";
@@ -852,7 +851,7 @@ export default function App() {
       startingChips: number;
       turnTimeoutSec: number;
       allowRebuy?: boolean;
-      squidConfig?: Partial<SquidGameConfig>;
+      botAutoReveal?: boolean;
     }): Promise<RoomSummary | null> => {
       try {
         const res = await fetch(getApiUrl("/api/rooms"), {
@@ -1256,12 +1255,8 @@ export default function App() {
                 manualBlindTarget: params.manualBlindTarget,
               })
             }
-            onUpdateSquidSettings={(config, resetCurrentRound) =>
-              sendWs({
-                type: "update_squid_settings",
-                config,
-                resetCurrentRound,
-              })
+            onToggleBotAutoReveal={(enabled) =>
+              sendWs({ type: "toggle_bot_auto_reveal", enabled })
             }
             onAction={handleAction}
             onSendChat={(text) => sendWs({ type: "send_chat", text })}

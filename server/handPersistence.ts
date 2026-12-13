@@ -35,11 +35,6 @@ export function persistCompletedHandRecord(
 ): HandReplayRecord | null {
   const matched = resolveCompletedHandRecord(handHistory, handNumber);
   if (!matched) return null;
-  db.runInTransaction(() => {
-    db.recordHandHistory(roomId, matched, maxPerRoom);
-    if (matched.squidSettlement) {
-      db.recordSquidSettlement(roomId, matched.squidSettlement, maxPerRoom);
-    }
-  });
+  db.recordHandHistory(roomId, matched, maxPerRoom);
   return matched;
 }

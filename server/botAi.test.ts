@@ -639,36 +639,6 @@ test('bot executes proper multiway preflop squeeze instead of passive flatting b
   );
 });
 
-test('Squid Game bubble AI widens stealing/open aggression when sitting on 0 squids', () => {
-  const makeSpot = (squidEnabled: boolean) => {
-    const t = createTableState('SQUID_AI', 10, 20, 3000, 30, true, {
-      enabled: squidEnabled,
-      mode: 'progressive',
-      bountyPerSquid: 100,
-    });
-    for (let i = 0; i < 4; i++) {
-      addPlayerToTable(t, { id: `p${i}`, name: `Bot${i}`, chips: 3000, isBot: true });
-    }
-    startNewHand(t, () => 0.4, 1000);
-    if (squidEnabled) {
-      t.squidGame.playerSquids = { p0: 2, p1: 1, p2: 0, p3: 0 };
-      t.squidGame.remainingSquids = 2;
-    }
-    const actorId = t.currentTurnPlayerId!; // p3 (UTG) with 0 squids on bubble
-    const actor = t.players.find((p) => p.id === actorId)!;
-    actor.holeCards = [
-      { suit: 'hearts', rank: 10 },
-      { suit: 'spades', rank: 7 },
-    ];
-    return chooseBotAction(t, actorId, () => 0.35);
-  };
-
-  const normalAct = makeSpot(false);
-  const bubbleAct = makeSpot(true);
-  assert.equal(normalAct.type, 'fold', 'T7o UTG should fold in normal cash game at r=0.35');
-  assert.equal(bubbleAct.type, 'raise', '0-squid player on 2-zero bubble should attack with wider open');
-});
-
 test('short-stack all-in caller scales squeeze cleanly and 200 random legal game states never produce illegal actions (T-14)', async () => {
   const { getAvailableActions } = await import('../src/shared/pokerEngine');
 
@@ -707,11 +677,7 @@ test('short-stack all-in caller scales squeeze cleanly and 200 random legal game
   };
   for (let trial = 0; trial < 200; trial++) {
     const nPlayers = 3 + Math.floor(rand() * 6);
-    const t = createTableState(`BOT_FUZZ_${trial}`, 10, 20, 3000, 30, true, {
-      enabled: trial % 2 === 0,
-      mode: 'progressive',
-      bountyPerSquid: 80,
-    });
+    const t = createTableState(`BOT_FUZZ_${trial}`, 10, 20, 3000, 30, true);
     for (let i = 0; i < nPlayers; i++) {
       addPlayerToTable(t, {
         id: `b${i}`,

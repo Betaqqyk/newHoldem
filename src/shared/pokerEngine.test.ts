@@ -691,6 +691,50 @@ test('configurable turnTimeoutSec sets exact deadline and disables deadline when
   assert.equal(view60.turnDeadline, 70_000);
 });
 
+test('botAutoReveal automatically reveals bot hole cards at hand end without leaking mid-hand or human cards', () => {
+  // 1. Enabled: bots stay hidden preflop, then auto-reveal on fold win (while humans stay hidden)
+  const autoTable = createTableState('ROOM_BOT_REVEAL', 10, 20, 2000, 30, true, true);
+  addPlayerToTable(autoTable, { id: 'human1', name: 'Hero', chips: 2000, isBot: false });
+  addPlayerToTable(autoTable, { id: 'human2', name: 'Guest', chips: 2000, isBot: false });
+  addPlayerToTable(autoTable, { id: 'bot1', name: '陈默', chips: 2000, isBot: true });
+
+  startNewHand(autoTable, () => 0.4, 1000);
+  const midView = sanitizeTableForPlayer(autoTable, 'human1');
+  assert.equal(midView.botAutoReveal, true);
+  assert.equal(midView.players.find((p) => p.id === 'bot1')?.holeCards, null);
+  assert.equal(midView.players.find((p) => p.id === 'human2')?.holeCards, null);
+
+  // Fold until only one winner remains (wonByFoldOnly = true)
+  while (autoTable.phase !== 'showdown' && autoTable.currentTurnPlayerId) {
+    applyPlayerAction(autoTable, autoTable.currentTurnPlayerId, { type: 'fold' }, 1100);
+  }
+  assert.equal(autoTable.phase, 'showdown');
+
+  const endViewForHero = sanitizeTableForPlayer(autoTable, 'human1');
+  const botView = endViewForHero.players.find((p) => p.id === 'bot1')!;
+  const otherHumanView = endViewForHero.players.find((p) => p.id === 'human2')!;
+  assert.equal(botView.revealed, true);
+  assert.equal(botView.holeCards?.length, 2, 'Bot cards must auto-reveal at hand end when enabled');
+  assert.equal(otherHumanView.revealed, false);
+  assert.equal(otherHumanView.holeCards, null, 'Other human folded/unrevealed cards must stay hidden');
+
+  // Replay record also marks bot as revealed
+  const lastReplay = endViewForHero.analytics.handHistory[0];
+  assert.equal(lastReplay.players.find((p) => p.id === 'bot1')?.revealed, true);
+  assert.equal(lastReplay.players.find((p) => p.id === 'bot1')?.holeCards?.length, 2);
+  assert.equal(lastReplay.players.find((p) => p.id === 'human2')?.holeCards, null);
+
+  // 2. Disabled (default): bots do NOT auto-reveal on fold win
+  const normalTable = createTableState('ROOM_BOT_HIDDEN', 10, 20, 2000);
+  addPlayerToTable(normalTable, { id: 'h1', name: 'Hero', chips: 2000, isBot: false });
+  addPlayerToTable(normalTable, { id: 'b1', name: '陈默', chips: 2000, isBot: true });
+  startNewHand(normalTable, () => 0.4, 2000);
+  applyPlayerAction(normalTable, normalTable.currentTurnPlayerId!, { type: 'fold' }, 2100);
+  const normalEnd = sanitizeTableForPlayer(normalTable, 'h1');
+  assert.equal(normalEnd.botAutoReveal, false);
+  assert.equal(normalEnd.players.find((p) => p.id === 'b1')?.holeCards, null);
+});
+
 
 
 
