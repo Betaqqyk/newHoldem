@@ -691,7 +691,7 @@ test('configurable turnTimeoutSec sets exact deadline and disables deadline when
   assert.equal(view60.turnDeadline, 70_000);
 });
 
-test('botAutoReveal automatically reveals bot hole cards at hand end without leaking mid-hand or human cards', () => {
+test('botAutoReveal automatically reveals bot hole cards at hand end without leaking mid-hand or human cards', async () => {
   // 1. Enabled: bots stay hidden preflop, then auto-reveal on fold win (while humans stay hidden)
   const autoTable = createTableState('ROOM_BOT_REVEAL', 10, 20, 2000, 30, true, true);
   addPlayerToTable(autoTable, { id: 'human1', name: 'Hero', chips: 2000, isBot: false });
@@ -724,7 +724,7 @@ test('botAutoReveal automatically reveals bot hole cards at hand end without lea
   assert.equal(lastReplay.players.find((p) => p.id === 'bot1')?.holeCards?.length, 2);
   assert.equal(lastReplay.players.find((p) => p.id === 'human2')?.holeCards, null);
 
-  // 2. Disabled (default): bots do NOT auto-reveal on fold win
+  // 2. Disabled (default): bots do NOT auto-reveal on fold win; enabling mid-showdown reveals immediately
   const normalTable = createTableState('ROOM_BOT_HIDDEN', 10, 20, 2000);
   addPlayerToTable(normalTable, { id: 'h1', name: 'Hero', chips: 2000, isBot: false });
   addPlayerToTable(normalTable, { id: 'b1', name: '陈默', chips: 2000, isBot: true });
@@ -733,6 +733,20 @@ test('botAutoReveal automatically reveals bot hole cards at hand end without lea
   const normalEnd = sanitizeTableForPlayer(normalTable, 'h1');
   assert.equal(normalEnd.botAutoReveal, false);
   assert.equal(normalEnd.players.find((p) => p.id === 'b1')?.holeCards, null);
+
+  // Enabling mid-showdown via revealAllBotCardsInShowdown immediately exposes bots & updates handHistory
+  normalTable.botAutoReveal = true;
+  const { revealAllBotCardsInShowdown } = await import('./pokerEngine');
+  const revealedNow = revealAllBotCardsInShowdown(normalTable);
+  assert.equal(revealedNow, true);
+  const afterToggleView = sanitizeTableForPlayer(normalTable, 'h1');
+  const revealedBot = afterToggleView.players.find((p) => p.id === 'b1')!;
+  assert.equal(revealedBot.revealed, true);
+  assert.equal(revealedBot.holeCards?.length, 2);
+  if (revealedBot.folded) {
+    assert.equal(revealedBot.handEvaluation, null, 'Folded revealed bot should not show postflop hand evaluation');
+  }
+  assert.equal(afterToggleView.analytics.handHistory[0].players.find((p) => p.id === 'b1')?.revealed, true);
 });
 
 

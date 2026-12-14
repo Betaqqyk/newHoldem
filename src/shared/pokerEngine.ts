@@ -1262,6 +1262,34 @@ export function revealPlayerCards(
   return { ok: true };
 }
 
+/**
+ * Reveals all in-hand bots' hole cards for the current finished showdown hand
+ * (used when the host enables botAutoReveal while already at showdown).
+ */
+export function revealAllBotCardsInShowdown(state: TableState): boolean {
+  if (state.phase !== 'showdown') return false;
+  let changed = false;
+  const latestRecord = state.handHistory[state.handHistory.length - 1];
+  const matchesCurrentHand = Boolean(latestRecord && latestRecord.handNumber === state.handNumber);
+
+  for (const p of state.players) {
+    if (!p.isBot || !p.inHand || p.holeCards.length !== 2) continue;
+    if (!p.revealed) {
+      p.revealed = true;
+      changed = true;
+    }
+    if (matchesCurrentHand && latestRecord) {
+      const snap = latestRecord.players.find((sp) => sp.id === p.id);
+      if (snap && !snap.revealed) {
+        snap.revealed = true;
+        snap.holeCards = [...p.holeCards];
+        changed = true;
+      }
+    }
+  }
+  return changed;
+}
+
 function dealCommunityCards(state: TableState, count: number): void {
   if (state.deck.length > count) {
     state.deck.pop();
@@ -1647,7 +1675,7 @@ export function sanitizeTableForPlayer(state: TableState, viewerId: string): Cli
       isSelf || Boolean(p.revealed) || (showAllContenders && p.inHand && !p.folded);
     const holeCards = revealCards && p.holeCards.length > 0 ? p.holeCards : null;
     const handEvaluation =
-      holeCards && holeCards.length === 2
+      holeCards && holeCards.length === 2 && !p.folded
         ? evaluateBestHand([...holeCards, ...state.communityCards])
         : null;
 

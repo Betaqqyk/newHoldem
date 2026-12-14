@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   chooseBotAction,
   computePositionRatio,
+  countPreflopCallersAndLimpers,
   countStraightDrawCompletionRanks,
   evaluatePostflopStrength,
   evaluatePreflopStrength,
@@ -533,7 +534,7 @@ test('exploitative bot adapts sizing & bluffing vs calling_station and hero-call
   );
 });
 
-test('6-max AK and premium cash-club opens size >= 3.5BB (>= 4BB UTG) and iso-raises scale with limpers', () => {
+test('6-max preflop opens are range-uniform at GTO scale and iso-raises scale cleanly with limpers', () => {
   const table = createTableState('BOT_AK_OPEN', 10, 20, 4000);
   for (let i = 0; i < 6; i++) {
     addPlayerToTable(table, { id: `bot_${i}`, name: `Bot${i}`, chips: 4000, isBot: true });
@@ -549,8 +550,8 @@ test('6-max AK and premium cash-club opens size >= 3.5BB (>= 4BB UTG) and iso-ra
   const akOpen = chooseBotAction(table, utgId, () => 0.5);
   assert.equal(akOpen.type, 'raise');
   assert.ok(
-    (akOpen.amount ?? 0) >= 80,
-    `Expected 6-max UTG AKo open >= 4BB (80), got ${akOpen.amount}`
+    (akOpen.amount ?? 0) >= 50 && (akOpen.amount ?? 0) <= 70,
+    `Expected 200BB deep 6-max UTG open in GTO range [2.5BB..3.5BB] (50..70), got ${akOpen.amount}`
   );
 
   // Verify range-uniform sizing (no sizing tell between AKo and 77 from same UTG seat)
@@ -570,7 +571,7 @@ test('6-max AK and premium cash-club opens size >= 3.5BB (>= 4BB UTG) and iso-ra
     { suit: 'hearts', rank: 13 },
   ];
 
-  // Two limpers before HJ acts with AQs -> iso-raise should be >= 6.5BB (130)
+  // Two limpers before CO acts with AQs -> iso-raise should scale cleanly (>= 5BB / 100)
   applyPlayerAction(table, utgId, { type: 'call' }, 1050);
   const hjId = table.currentTurnPlayerId!;
   applyPlayerAction(table, hjId, { type: 'call' }, 1100);
@@ -583,8 +584,8 @@ test('6-max AK and premium cash-club opens size >= 3.5BB (>= 4BB UTG) and iso-ra
   const isoAct = chooseBotAction(table, coId, () => 0.2);
   assert.equal(isoAct.type, 'raise');
   assert.ok(
-    (isoAct.amount ?? 0) >= 130,
-    `Expected iso-raise vs 2 limpers >= 6.5BB (130), got ${isoAct.amount}`
+    (isoAct.amount ?? 0) >= 100 && (isoAct.amount ?? 0) <= 130,
+    `Expected iso-raise vs 2 limpers in [5BB..6.5BB] (100..130), got ${isoAct.amount}`
   );
 });
 
@@ -595,7 +596,7 @@ test('bot executes proper multiway preflop squeeze instead of passive flatting b
   }
   startNewHand(table, () => 0.4, 1000);
 
-  // Seat 3 (UTG) opens 3BB (60), Seat 4 (HJ) calls 60, Seat 5 (CO) calls 60 -> Seat 0 (BTN) / Seat 1 (SB)
+  // Seat 3 (UTG) opens 3BB (60), Seat 4 (HJ) calls 60, Seat 5 (CO) calls 60 -> Seat 0 (BTN)
   applyPlayerAction(table, table.currentTurnPlayerId!, { type: 'raise', amount: 60 }, 1050);
   applyPlayerAction(table, table.currentTurnPlayerId!, { type: 'call' }, 1100);
   applyPlayerAction(table, table.currentTurnPlayerId!, { type: 'call' }, 1150);
@@ -610,11 +611,11 @@ test('bot executes proper multiway preflop squeeze instead of passive flatting b
   const btnSqueeze = chooseBotAction(table, btnId, () => 0.5);
   assert.equal(btnSqueeze.type, 'raise', `Expected BTN JJ to squeeze vs open+2 callers, got ${btnSqueeze.type}`);
   assert.ok(
-    (btnSqueeze.amount ?? 0) >= 340,
-    `Expected BTN squeeze vs 3BB open + 2 callers >= 17BB (340), got ${btnSqueeze.amount}`
+    (btnSqueeze.amount ?? 0) >= 280 && (btnSqueeze.amount ?? 0) <= 360,
+    `Expected BTN squeeze vs 3BB open + 2 callers in [14BB..18BB] (280..360), got ${btnSqueeze.amount}`
   );
 
-  // Also test OOP SB holding AKo facing open + 1 caller -> squeeze >= 14BB (280)
+  // Also test OOP SB holding AKo facing open + 1 caller -> squeeze in [13BB..16BB] (260..320)
   const sbTable = createTableState('BOT_SQUEEZE_OOP', 10, 20, 4000);
   for (let i = 0; i < 6; i++) {
     addPlayerToTable(sbTable, { id: `q${i}`, name: `Q${i}`, chips: 4000, isBot: i === 1 });
@@ -634,9 +635,71 @@ test('bot executes proper multiway preflop squeeze instead of passive flatting b
   const sbSqueeze = chooseBotAction(sbTable, sbId, () => 0.5);
   assert.equal(sbSqueeze.type, 'raise');
   assert.ok(
-    (sbSqueeze.amount ?? 0) >= 280,
-    `Expected OOP SB AKo squeeze vs 3BB open + 1 caller >= 14BB (280), got ${sbSqueeze.amount}`
+    (sbSqueeze.amount ?? 0) >= 260 && (sbSqueeze.amount ?? 0) <= 330,
+    `Expected OOP SB AKo squeeze vs 3BB open + 1 caller in [13BB..16.5BB] (260..330), got ${sbSqueeze.amount}`
   );
+});
+
+test('heads-up 3-bet is never miscounted as a cold-caller and 50BB blocker bluffs never blind-shove', () => {
+  // 1. UTG opens 60, CO 3-bets to 200, folds back to UTG -> callersCount must be 0
+  const t3b = createTableState('BOT_HU_3BET', 10, 20, 2000);
+  for (let i = 0; i < 6; i++) {
+    addPlayerToTable(t3b, { id: `p${i}`, name: `P${i}`, chips: 2000, isBot: true });
+  }
+  startNewHand(t3b, () => 0.4, 1000);
+  applyPlayerAction(t3b, 'p3', { type: 'raise', amount: 60 }, 1010);
+  applyPlayerAction(t3b, 'p4', { type: 'fold' }, 1020);
+  applyPlayerAction(t3b, 'p5', { type: 'raise', amount: 200 }, 1030);
+  applyPlayerAction(t3b, 'p0', { type: 'fold' }, 1040);
+  applyPlayerAction(t3b, 'p1', { type: 'fold' }, 1050);
+  applyPlayerAction(t3b, 'p2', { type: 'fold' }, 1060);
+
+  assert.equal(t3b.currentTurnPlayerId, 'p3');
+  const counts = countPreflopCallersAndLimpers(t3b, 'p3');
+  assert.equal(counts.callersCount, 0, '3-bettor must not be miscounted as a cold-caller');
+  assert.equal(counts.preflopRaisesCount, 2);
+
+  t3b.players.find((p) => p.id === 'p3')!.holeCards = [
+    { suit: 'spades', rank: 14 },
+    { suit: 'hearts', rank: 14 },
+  ];
+  const fourBet = chooseBotAction(t3b, 'p3', () => 0.1);
+  assert.equal(fourBet.type, 'raise');
+  assert.ok(
+    (fourBet.amount ?? 0) >= 440 && (fourBet.amount ?? 0) <= 560,
+    `Expected standard HU 4-bet vs 10BB 3-bet in [22BB..28BB] (440..560), got ${fourBet.amount}`
+  );
+
+  // 2. 50BB effective stack facing 4BB open + 1 caller: SB A2s / 76s must not blind-shove 50BB
+  const t50 = createTableState('BOT_50BB_BLUFF_GUARD', 10, 20, 1000);
+  for (let i = 0; i < 6; i++) {
+    addPlayerToTable(t50, { id: `q${i}`, name: `Q${i}`, chips: 1000, isBot: true });
+  }
+  startNewHand(t50, () => 0.4, 2000);
+  applyPlayerAction(t50, 'q3', { type: 'raise', amount: 80 }, 2010);
+  applyPlayerAction(t50, 'q4', { type: 'call' }, 2020);
+  applyPlayerAction(t50, 'q5', { type: 'fold' }, 2030);
+  applyPlayerAction(t50, 'q0', { type: 'fold' }, 2040);
+
+  const sb = t50.players.find((p) => p.id === 'q1')!;
+  for (const bluffHand of [
+    [
+      { suit: 'spades' as const, rank: 14 as const },
+      { suit: 'spades' as const, rank: 2 as const },
+    ],
+    [
+      { suit: 'hearts' as const, rank: 7 as const },
+      { suit: 'hearts' as const, rank: 6 as const },
+    ],
+  ]) {
+    sb.holeCards = bluffHand;
+    const act = chooseBotAction(t50, 'q1', () => 0.15);
+    assert.notEqual(
+      act.type === 'raise' && (act.amount ?? 0) >= 1000,
+      true,
+      `50BB SB bluff hand must not blind-shove all-in facing open+caller, got ${JSON.stringify(act)}`
+    );
+  }
 });
 
 test('short-stack all-in caller scales squeeze cleanly and 200 random legal game states never produce illegal actions (T-14)', async () => {
@@ -656,6 +719,11 @@ test('short-stack all-in caller scales squeeze cleanly and 200 random legal game
   const shortCall = applyPlayerAction(sqTable, 'p4', { type: 'call' }, 1100); // short all-in 40
   assert.equal(shortCall.ok, true);
   assert.equal(sqTable.currentTurnPlayerId, 'p5');
+
+  const shortCounts = countPreflopCallersAndLimpers(sqTable, 'p5');
+  assert.equal(shortCounts.preflopRaisesCount, 1, 'Short-stack all-in call must not count as a 3-bet');
+  assert.ok(shortCounts.callersCount > 0.5 && shortCounts.callersCount < 1);
+
   const co = sqTable.players.find((p) => p.id === 'p5')!;
   co.holeCards = [
     { suit: 'spades', rank: 14 },

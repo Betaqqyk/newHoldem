@@ -709,14 +709,20 @@ export function SeatNode({
                 key={`${card.suit}-${card.rank}-${idx}`}
                 card={card}
                 size="sm"
-                dimmed={player.folded && !player.revealed}
+                dimmed={player.folded}
                 highlighted={
-                  highlightedCards.length > 0 && isCardInSet(card, highlightedCards)
+                  !player.folded &&
+                  highlightedCards.length > 0 &&
+                  isCardInSet(card, highlightedCards)
                 }
               />
             ))}
           </div>
-          {player.handEvaluation?.categoryName && (
+          {player.folded ? (
+            <span className="rounded bg-[#0A0D0F]/85 px-1.5 py-0.5 text-[10px] font-medium tracking-wide text-[#8C9691]">
+              弃牌亮牌
+            </span>
+          ) : player.handEvaluation?.categoryName ? (
             <span
               data-testid={`opponent-hand-cat-${player.id}`}
               className={`rounded bg-[#0A0D0F]/90 px-1.5 py-0.5 text-[10px] font-semibold tracking-wide ${
@@ -725,7 +731,7 @@ export function SeatNode({
             >
               {player.handEvaluation.categoryName}
             </span>
-          )}
+          ) : null}
         </div>
       ) : player.inHand && !player.folded && player.cardCount > 0 ? (
         <div className="md:hidden flex items-center gap-0.5" aria-hidden="true">

@@ -15,11 +15,10 @@ export interface BotChatConfigRequest {
   testConnection?: boolean;
 }
 
-export type SettingsTab = 'blinds' | 'companion';
+type SettingsTab = 'blinds' | 'companion';
 
 interface BlindSettingsModalProps {
   open: boolean;
-  initialTab?: SettingsTab;
   table: ClientTableView;
   isHost: boolean;
   botChatStatus?: BotChatStatus;
@@ -120,7 +119,6 @@ function previewSeatsClient(
 
 export function BlindSettingsModal({
   open,
-  initialTab = 'blinds',
   table,
   isHost,
   botChatStatus = { enabled: false, configured: false, source: 'none' },
@@ -133,7 +131,7 @@ export function BlindSettingsModal({
   onConfigureBotChat,
   onClose,
 }: BlindSettingsModalProps) {
-  const [activeTab, setActiveTab] = useState<SettingsTab>(initialTab);
+  const [activeTab, setActiveTab] = useState<SettingsTab>('blinds');
   const [sbInput, setSbInput] = useState(
     String(table.pendingBlinds?.smallBlind ?? table.smallBlind)
   );
@@ -159,7 +157,7 @@ export function BlindSettingsModal({
     const wasOpen = wasOpenRef.current;
     wasOpenRef.current = open;
     if (!open || wasOpen) return;
-    setActiveTab(initialTab);
+    setActiveTab('blinds');
     setSbInput(String(table.pendingBlinds?.smallBlind ?? table.smallBlind));
     setBbInput(String(table.pendingBlinds?.bigBlind ?? table.bigBlind));
     setManualTarget(table.manualBlindTarget);
@@ -168,7 +166,6 @@ export function BlindSettingsModal({
     setBotFeedback(null);
   }, [
     open,
-    initialTab,
     table.smallBlind,
     table.bigBlind,
     table.pendingBlinds,

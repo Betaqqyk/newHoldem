@@ -44,6 +44,7 @@ import {
   removePlayerFromTable,
   resolveNextHandSeats,
   resolveNextHandStarter,
+  revealAllBotCardsInShowdown,
   revealPlayerCards,
   sanitizeTableForPlayer,
   startNewHand,
@@ -87,7 +88,6 @@ import type {
   PlayerNudgeEvent,
   RoomSummary,
   ServerWsMessage,
-  TablePlayer,
   TableState,
 } from "./src/shared/types";
 
@@ -532,7 +532,7 @@ function addSingleBotToRoom(ctx: RoomContext): { ok: boolean; error?: string } {
   const nextName =
     BOT_NAMES.find((n) => !usedNames.has(n)) ??
     `陪练 Bot ${ctx.state.players.length + 1}`;
-  const botId = `bot_${Date.now()}_${crypto.randomInt(100, 1000)}`;
+  const botId = `bot_${Date.now()}_${crypto.randomBytes(4).toString("hex")}`;
   const botAvatarPool = ["spade", "owl", "fox", "lion", "crown", "phoenix"];
   const fallbackAvatar =
     botAvatarPool[ctx.state.players.length % botAvatarPool.length];
@@ -1086,14 +1086,19 @@ function broadcastRoomState(ctx: RoomContext): void {
   recordShowdownIfNeeded(ctx);
 
   const { state } = ctx;
-  if (
-    state.phase === "showdown" &&
-    state.autoNextHandEnabled &&
-    !state.nextHandAt &&
-    state.players.some((p) => !p.isBot && p.connected && p.chips > 0) &&
-    state.players.filter((p) => p.chips > 0 || p.isBot).length >= 2
-  ) {
-    state.nextHandAt = Date.now() + AUTO_NEXT_HAND_DELAY_MS;
+  if (state.phase === "showdown") {
+    const hasFundedHuman = state.players.some(
+      (p) => !p.isBot && p.connected && p.chips > 0,
+    );
+    const canScheduleAutoNext =
+      state.autoNextHandEnabled &&
+      hasFundedHuman &&
+      state.players.filter((p) => p.chips > 0 || p.isBot).length >= 2;
+    if (!canScheduleAutoNext) {
+      state.nextHandAt = null;
+    } else if (!state.nextHandAt) {
+      state.nextHandAt = Date.now() + AUTO_NEXT_HAND_DELAY_MS;
+    }
   }
 
   for (const session of sessions.values()) {
@@ -1289,14 +1294,9 @@ function recordMidHandDeparture(ctx: RoomContext, playerId: string): void {
   });
 }
 
-function rememberDepartedPlayerChips(
-  ctx: RoomContext,
-  playerId: string,
-  departedPlayer?: TablePlayer,
-): void {
+function rememberDepartedPlayerChips(ctx: RoomContext, playerId: string): void {
   if (ctx.state.allowRebuy) return;
-  const player =
-    departedPlayer ?? ctx.state.players.find((p) => p.id === playerId);
+  const player = ctx.state.players.find((p) => p.id === playerId);
   if (!player || player.isBot) return;
   const remaining = Math.max(0, Math.floor(player.chips));
   ctx.departedChips.set(playerId, remaining);
@@ -1323,8 +1323,8 @@ function cleanupPlayerFromCurrentRoom(
 
   if (immediate) {
     recordMidHandDeparture(ctx, playerId);
+    rememberDepartedPlayerChips(ctx, playerId);
     removePlayerFromTable(ctx.state, playerId);
-    rememberDepartedPlayerChips(ctx, playerId, player);
     ctx.seatSecrets.delete(playerId);
     ctx.playerUids.delete(playerId);
     ctx.consecutiveTimeouts.delete(playerId);
@@ -1354,8 +1354,8 @@ function cleanupPlayerFromCurrentRoom(
       );
       if (stillDisconnected) {
         recordMidHandDeparture(ctx, playerId);
+        rememberDepartedPlayerChips(ctx, playerId);
         removePlayerFromTable(ctx.state, playerId);
-        rememberDepartedPlayerChips(ctx, playerId, stillDisconnected);
         ctx.seatSecrets.delete(playerId);
         ctx.playerUids.delete(playerId);
         ctx.consecutiveTimeouts.delete(playerId);
@@ -2712,6 +2712,7 @@ async function startServer() {
           );
           if (!target) return;
           removePlayerFromTable(ctx.state, target.id);
+          ctx.botStats.delete(target.id);
           ctx.opponentProfiler.resetPlayer(target.id);
           broadcastRoomState(ctx);
           broadcastRoomsList();
@@ -2766,10 +2767,20 @@ async function startServer() {
             return;
           }
           ctx.state.botAutoReveal = Boolean(msg.enabled);
+          if (ctx.state.botAutoReveal && ctx.state.phase === "showdown") {
+            if (revealAllBotCardsInShowdown(ctx.state)) {
+              persistCompletedHandRecord(
+                sharedDb,
+                ctx.state.roomId,
+                ctx.state.handHistory,
+                ctx.state.handNumber,
+              );
+            }
+          }
           ctx.state.actionLog.unshift(
             ctx.state.botAutoReveal
               ? "房主已开启：一局结束后 AI 陪练自动亮牌"
-              : "房主已关闭：一局结束后 AI 陪练按常规隐藏未摊底牌",
+              : "房主已关闭：下局起 AI 陪练按常规隐藏未摊底牌",
           );
           if (ctx.state.actionLog.length > 24) {
             ctx.state.actionLog.length = 24;

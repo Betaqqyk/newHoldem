@@ -47,11 +47,7 @@ import type {
 } from '../shared/types';
 import type { AvatarImpactEvent, ImpactBubbleKind } from '../utils/avatarImpactFx';
 import { ActionDock } from './ActionDock';
-import {
-  BlindSettingsModal,
-  type BotChatConfigRequest,
-  type SettingsTab,
-} from './BlindSettingsModal';
+import { BlindSettingsModal, type BotChatConfigRequest } from './BlindSettingsModal';
 import { ChipStackVisual2D } from './ChipStack2D';
 import { type SessionReviewFetchResult, HandReviewModal } from './HandReviewModal';
 import { PlayerProfileModal } from './PlayerProfileModal';
@@ -167,8 +163,8 @@ export function PokerTable({
   const [inspectedPlayerId, setInspectedPlayerId] = useState<string | null>(null);
   const [chatOpen, setChatOpen] = useState(false);
   const [blindModalOpen, setBlindModalOpen] = useState(false);
-  const [settingsInitialTab, setSettingsInitialTab] = useState<SettingsTab>('blinds');
   const [fillingBots, setFillingBots] = useState(false);
+  const fillBotsTimerRef = useRef<number | null>(null);
   const [handReviewOpen, setHandReviewOpen] = useState(false);
   const [handReviewMode, setHandReviewMode] = useState<'browse' | 'leaving'>('browse');
   const [leavePromptOpen, setLeavePromptOpen] = useState(false);
@@ -205,6 +201,10 @@ export function PokerTable({
       nudgeTimers.clear();
       joinedTimers.forEach((id) => window.clearTimeout(id));
       joinedTimers.clear();
+      if (fillBotsTimerRef.current !== null) {
+        window.clearTimeout(fillBotsTimerRef.current);
+        fillBotsTimerRef.current = null;
+      }
     };
   }, []);
 
@@ -744,10 +744,7 @@ export function PokerTable({
             <button
               type="button"
               data-testid="open-blind-settings-btn"
-              onClick={() => {
-                setSettingsInitialTab('blinds');
-                setBlindModalOpen(true);
-              }}
+              onClick={() => setBlindModalOpen(true)}
               title="查看或调整牌桌盲注与设置"
               className="touch-manipulation inline-flex items-center gap-1 font-mono-num text-[11px] sm:text-xs text-[#CBD3CF] hover:text-[#F0DFB3] transition-colors whitespace-nowrap shrink-0"
             >
@@ -875,10 +872,7 @@ export function PokerTable({
           <button
             type="button"
             data-testid="open-table-settings-btn"
-            onClick={() => {
-              setSettingsInitialTab('blinds');
-              setBlindModalOpen(true);
-            }}
+            onClick={() => setBlindModalOpen(true)}
             aria-label="打开牌桌设置"
             className="touch-manipulation flex h-8 items-center gap-1 px-2 text-xs text-[#B5C0BA] hover:text-[#F0DFB3] transition-colors whitespace-nowrap"
           >
@@ -1269,7 +1263,13 @@ export function PokerTable({
                     if (fillingBots) return;
                     setFillingBots(true);
                     onFillBots(table.players.length < 6 ? 6 : 8);
-                    window.setTimeout(() => setFillingBots(false), 600);
+                    if (fillBotsTimerRef.current !== null) {
+                      window.clearTimeout(fillBotsTimerRef.current);
+                    }
+                    fillBotsTimerRef.current = window.setTimeout(() => {
+                      fillBotsTimerRef.current = null;
+                      setFillingBots(false);
+                    }, 600);
                   }}
                   className="touch-manipulation flex h-11 sm:h-9 items-center gap-1.5 rounded border border-[#D4A853]/35 bg-[#0B0E10]/88 backdrop-blur-sm px-3 text-xs sm:text-sm font-medium text-[#E8CF96] hover:border-[#D4A853]/70 hover:bg-[#171510] transition-colors whitespace-nowrap shrink-0 disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer"
                 >
@@ -1424,7 +1424,6 @@ export function PokerTable({
 
       <BlindSettingsModal
         open={blindModalOpen}
-        initialTab={settingsInitialTab}
         table={table}
         isHost={isHost}
         botChatStatus={botChatStatus}
