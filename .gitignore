@@ -15,3 +15,5 @@ data/
 promo-video/
 newHoldem/
 
+
+.pnpm-store/

@@ -76,7 +76,7 @@ export function EmailOtpModal({
     clearAuthError();
     const trimmed = email.trim();
     if (!trimmed || !EMAIL_RE.test(trimmed)) {
-      setLocalError('请输入有效的邮箱地址');
+      setLocalError('Enter a valid email address.');
       emailInputRef.current?.focus();
       return;
     }
@@ -92,10 +92,10 @@ export function EmailOtpModal({
     setCooldown(60);
     if (res.deliveryMode === 'preview' && res.previewCode) {
       setPreviewCode(res.previewCode);
-      setDeliveryNotice('本地测试模式，已生成临时验证码');
+      setDeliveryNotice('Local test mode: a temporary verification code was generated.');
     } else {
       setPreviewCode(null);
-      setDeliveryNotice(`验证码已发送至 ${trimmed}，10 分钟内有效`);
+      setDeliveryNotice(`A verification code was sent to ${trimmed}. It expires in 10 minutes.`);
     }
     window.setTimeout(() => {
       codeInputRef.current?.focus();
@@ -109,12 +109,12 @@ export function EmailOtpModal({
     const trimmedEmail = email.trim();
     const trimmedCode = code.trim();
     if (!trimmedEmail || !EMAIL_RE.test(trimmedEmail)) {
-      setLocalError('请输入有效的邮箱地址');
+      setLocalError('Enter a valid email address.');
       emailInputRef.current?.focus();
       return;
     }
     if (!/^\d{6}$/.test(trimmedCode)) {
-      setLocalError('请输入 6 位数字验证码');
+      setLocalError('Enter the 6-digit verification code.');
       codeInputRef.current?.focus();
       return;
     }
@@ -157,17 +157,17 @@ export function EmailOtpModal({
               id="email-otp-title"
               className="font-display text-xl font-bold tracking-tight text-[#F6F3EC]"
             >
-              邮箱验证码登录
+              Sign In with Email
             </h2>
             <p className="mt-1 text-xs text-[#86918B]">
-              登录后同步个人战绩、段位与成就；不登录亦可直接组局游玩
+              Sign in to sync your stats, rank, and achievements. You can also play without an account.
             </p>
           </div>
 
           <button
             type="button"
             onClick={onClose}
-            aria-label="关闭登录弹窗"
+            aria-label="Close sign-in dialog"
             className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-[#86918B] hover:bg-white/[0.06] hover:text-white transition-colors cursor-pointer"
           >
             <X className="h-4 w-4" aria-hidden="true" />
@@ -180,7 +180,7 @@ export function EmailOtpModal({
               htmlFor="otp-email-input"
               className="block text-xs font-medium text-[#A9B3AE] mb-1.5"
             >
-              邮箱地址
+              Email Address
             </label>
             <div className="flex items-center gap-2">
               <input
@@ -205,7 +205,7 @@ export function EmailOtpModal({
                 onClick={() => void handleSendCode()}
                 className="touch-manipulation h-10 shrink-0 rounded-md border border-white/[0.12] bg-white/[0.04] px-3.5 text-xs font-medium text-[#E8CF96] hover:border-[#D4A853]/45 hover:bg-white/[0.07] disabled:opacity-45 transition-colors whitespace-nowrap cursor-pointer"
               >
-                {sendingCode ? '发送中' : cooldown > 0 ? `${cooldown}s` : '获取验证码'}
+                {sendingCode ? 'Sending…' : cooldown > 0 ? `${cooldown}s` : 'Send Code'}
               </button>
             </div>
           </div>
@@ -233,7 +233,7 @@ export function EmailOtpModal({
                   }}
                   className="shrink-0 text-xs font-medium text-[#D4A853] hover:text-[#F0D68F] transition-colors cursor-pointer"
                 >
-                  填入
+                  Use Code
                 </button>
               )}
             </div>
@@ -244,7 +244,7 @@ export function EmailOtpModal({
               htmlFor="otp-code-input"
               className="block text-xs font-medium text-[#A9B3AE] mb-1.5"
             >
-              邮箱验证码
+              Email Verification Code
             </label>
             <input
               ref={codeInputRef}
@@ -254,7 +254,7 @@ export function EmailOtpModal({
               inputMode="numeric"
               autoComplete="one-time-code"
               maxLength={6}
-              placeholder="输入 6 位数字验证码"
+              placeholder="Enter the 6-digit code"
               value={code}
               onChange={(e) => {
                 const digits = e.target.value.replace(/\D/g, '').slice(0, 6);
@@ -278,7 +278,7 @@ export function EmailOtpModal({
             disabled={verifyingCode}
             className="touch-manipulation mt-1 flex h-11 w-full items-center justify-center rounded-md bg-[#D4A853] px-4 text-sm font-bold text-[#0F1210] hover:bg-[#E1B968] disabled:opacity-50 transition-colors cursor-pointer"
           >
-            {verifyingCode ? '验证登录中…' : '验证并登录'}
+            {verifyingCode ? 'Signing in…' : 'Verify and Sign In'}
           </button>
         </form>
       </div>

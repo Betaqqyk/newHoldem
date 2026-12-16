@@ -55,12 +55,12 @@ function formatShortTime(ts: number): string {
 }
 
 function getPlayStyleLabel(vpipPct: number, winPct: number, hands: number): string {
-  if (hands < 3) return '样本积累中';
-  if (vpipPct >= 45 && winPct >= 35) return '松凶压迫型';
-  if (vpipPct >= 45) return '松散娱乐型';
-  if (vpipPct <= 28 && winPct >= 30) return '紧凶稳健型';
-  if (vpipPct <= 28) return '谨慎保守型';
-  return '均衡实战型';
+  if (hands < 3) return 'Building Sample';
+  if (vpipPct >= 45 && winPct >= 35) return 'Loose-Aggressive';
+  if (vpipPct >= 45) return 'Loose Recreational';
+  if (vpipPct <= 28 && winPct >= 30) return 'Tight-Aggressive';
+  if (vpipPct <= 28) return 'Cautious';
+  return 'Balanced';
 }
 
 function D3RoomPotHistoryChart({ hands }: { hands: HandReplayRecord[] }) {
@@ -81,7 +81,7 @@ function D3RoomPotHistoryChart({ hands }: { hands: HandReplayRecord[] }) {
       winnerLabel:
         h.winners.length > 0
           ? h.winners.map((w) => w.playerName).join('、')
-          : '结算完成',
+          : 'Hand Complete',
     }));
   }, [hands]);
 
@@ -132,7 +132,7 @@ function D3RoomPotHistoryChart({ hands }: { hands: HandReplayRecord[] }) {
   if (points.length === 0) {
     return (
       <div className="flex h-44 items-center justify-center border-y border-white/[0.08] text-xs text-[#7E8984]">
-        完成第 1 局后将绘制房间底池规模走势
+        The pot trend chart will appear after the first hand is completed.
       </div>
     );
   }
@@ -146,19 +146,19 @@ function D3RoomPotHistoryChart({ hands }: { hands: HandReplayRecord[] }) {
       {/* Unboxed Ledger Metrics Strip */}
       <div className="grid grid-cols-3 divide-x divide-white/[0.08] border-y border-white/[0.08] py-2.5">
         <div className="px-2">
-          <div className="text-[11px] text-[#7E8883]">统计局数</div>
+          <div className="text-[11px] text-[#7E8883]">Hands Tracked</div>
           <div className="font-mono-num mt-0.5 text-sm font-semibold text-[#F3F1EC]">
-            {points.length} 局
+            {points.length} hands
           </div>
         </div>
         <div className="px-3">
-          <div className="text-[11px] text-[#7E8883]">平均底池</div>
+          <div className="text-[11px] text-[#7E8883]">Average Pot</div>
           <div className="font-mono-num mt-0.5 text-sm font-semibold text-[#E8CF96]">
             {avgPot.toLocaleString()}
           </div>
         </div>
         <div className="px-3">
-          <div className="text-[11px] text-[#7E8883]">最大底池</div>
+          <div className="text-[11px] text-[#7E8883]">Largest Pot</div>
           <div className="font-mono-num mt-0.5 text-sm font-semibold text-[#8CC9AA]">
             {maxPotVal.toLocaleString()}
           </div>
@@ -168,10 +168,10 @@ function D3RoomPotHistoryChart({ hands }: { hands: HandReplayRecord[] }) {
       <div>
         <div className="mb-2 flex items-center justify-between text-[11px]">
           <span className="text-[#9AA5A0] truncate pr-2">
-            第 {activePoint.handNumber} 局 · {activePoint.timeLabel} · {activePoint.winnerLabel}
+            Hand {activePoint.handNumber} · {activePoint.timeLabel} · {activePoint.winnerLabel}
           </span>
           <span className="font-mono-num font-semibold text-[#D4A853] shrink-0">
-            底池 {activePoint.pot.toLocaleString()}
+            Pot {activePoint.pot.toLocaleString()}
           </span>
         </div>
 
@@ -179,7 +179,7 @@ function D3RoomPotHistoryChart({ hands }: { hands: HandReplayRecord[] }) {
           viewBox={`0 0 ${width} ${height}`}
           className="w-full h-auto overflow-visible select-none"
           role="img"
-          aria-label="房间历史底池规模趋势图"
+          aria-label="Historical room pot size chart"
         >
           <defs>
             <linearGradient id="d3PotFill" x1="0" y1="0" x2="0" y2="1">
@@ -285,31 +285,31 @@ function StreetPotTooltip({ active, payload }: StreetPotTooltipProps) {
   return (
     <div className="rounded-md border border-[#D4A853]/35 bg-[#0D1012]/96 px-3 py-2 text-[11px] text-[#F3F1EC] shadow-xl">
       <div className="flex items-center justify-between gap-4 border-b border-white/[0.08] pb-1 mb-1.5">
-        <span className="font-semibold text-[#F5E4B8]">{pt.label}阶段</span>
+        <span className="font-semibold text-[#F5E4B8]">{pt.label} Stage</span>
         <span className="font-mono-num text-[10px] text-[#8A948F]">
-          {pt.reached ? `${pt.actionCount} 次注额变动` : '尚未到达'}
+          {pt.reached ? `${pt.actionCount} bet changes` : 'Not reached'}
         </span>
       </div>
       {pt.reached && pt.pot !== null ? (
         <div className="space-y-1">
           <div className="flex items-center justify-between gap-4">
-            <span className="text-[#9AA5A0]">累计底池</span>
+            <span className="text-[#9AA5A0]">Total Pot</span>
             <span className="font-mono-num font-bold text-[#E8CF96]">
               {pt.pot.toLocaleString()}
             </span>
           </div>
           <div className="flex items-center justify-between gap-4">
-            <span className="text-[#9AA5A0]">本街新增</span>
+            <span className="text-[#9AA5A0]">Added This Street</span>
             <span className="font-mono-num font-semibold text-[#8CC9AA]">
               +{pt.streetAdded.toLocaleString()}
             </span>
           </div>
           <div className="pt-1 text-[10px] text-[#A8B2AD] truncate max-w-[196px]">
-            关键动作：{pt.highlightAction}
+            Key Action: {pt.highlightAction}
           </div>
         </div>
       ) : (
-        <div className="text-[#7E8984]">本局尚未发至该阶段</div>
+        <div className="text-[#7E8984]">This hand has not reached this stage.</div>
       )}
     </div>
   );
@@ -342,12 +342,12 @@ function StreetPotLineChart({ table }: { table: ClientTableView }) {
     <section className="space-y-3" data-testid="street-pot-line-chart">
       <div className="flex items-baseline justify-between gap-2">
         <h3 className="text-xs font-semibold text-[#EAE6DC]">
-          各阶段底池积累趋势
+          Pot Growth by Street
         </h3>
         <span className="font-mono-num text-[11px] text-[#7E8984]">
           {summary.handNumber > 0
-            ? `第 ${summary.handNumber} 局 · ${summary.isLiveHand ? '进行中' : '最近一手'}`
-            : '翻牌前 / 翻牌 / 转牌 / 河牌'}
+            ? `Hand ${summary.handNumber} · ${summary.isLiveHand ? 'In Progress' : 'Latest Hand'}`
+            : 'Preflop / Flop / Turn / River'}
         </span>
       </div>
 
@@ -386,7 +386,7 @@ function StreetPotLineChart({ table }: { table: ClientTableView }) {
 
       {!hasData ? (
         <div className="flex h-40 items-center justify-center border-b border-white/[0.08] text-xs text-[#7E8984]">
-          开局发牌后，将实时绘制翻牌前、翻牌、转牌、河牌底池折线
+          The chart will track the pot from preflop through the river once a hand begins.
         </div>
       ) : (
         <div className="h-48 w-full pt-1">
@@ -416,7 +416,7 @@ function StreetPotLineChart({ table }: { table: ClientTableView }) {
               <Line
                 type="monotone"
                 dataKey="pot"
-                name="累计底池"
+                name="Total Pot"
                 stroke="#D4A853"
                 strokeWidth={2.25}
                 dot={{ r: 3.5, fill: '#F5E4B8', stroke: '#0B0D0F', strokeWidth: 1.5 }}
@@ -427,7 +427,7 @@ function StreetPotLineChart({ table }: { table: ClientTableView }) {
               <Line
                 type="monotone"
                 dataKey="streetAddedPlot"
-                name="本街新增"
+                name="Added This Street"
                 stroke="#8CC9AA"
                 strokeWidth={1.5}
                 strokeDasharray="4 3"
@@ -478,13 +478,13 @@ export function TableAnalyticsDrawer({
     const rows: Record<string, string | number>[] = [];
 
     if (handHistory.length === 0) {
-      const initRow: Record<string, string | number> = { label: '开局' };
+      const initRow: Record<string, string | number> = { label: 'Start' };
       for (const p of table.players) {
         initRow[p.id] = p.chips;
       }
       rows.push(initRow);
     } else {
-      const baseline: Record<string, string | number> = { label: '初始' };
+      const baseline: Record<string, string | number> = { label: 'Initial' };
       ids.forEach((id) => {
         baseline[id] = table.startingChips;
       });
@@ -516,7 +516,7 @@ export function TableAnalyticsDrawer({
     : Object.keys(playerStatsMap)[0] ?? myPlayerId;
   const selectedStat = playerStatsMap[effectiveStatId] ?? {
     playerId: myPlayerId,
-    playerName: table.players.find((p) => p.id === myPlayerId)?.name ?? '当前玩家',
+    playerName: table.players.find((p) => p.id === myPlayerId)?.name ?? 'Current Player',
     handsPlayed: 0,
     vpipHands: 0,
     handsWon: 0,
@@ -539,19 +539,19 @@ export function TableAnalyticsDrawer({
 
   const donutMetrics = [
     {
-      label: '胜率',
+      label: 'Win Rate',
       sub: `${selectedStat.handsWon}/${selectedStat.handsPlayed}`,
       pct: winRatePct,
       color: '#D4A853',
     },
     {
-      label: '入局率 VPIP',
+      label: 'VPIP',
       sub: `${selectedStat.vpipHands}/${selectedStat.handsPlayed}`,
       pct: vpipPct,
       color: '#7B93A8',
     },
     {
-      label: '摊牌胜率',
+      label: 'Won at Showdown',
       sub: `${selectedStat.showdownWon}/${selectedStat.showdownReached}`,
       pct: wtsdWinPct,
       color: '#8CC9AA',
@@ -602,7 +602,7 @@ export function TableAnalyticsDrawer({
   return (
     <aside
       role="dialog"
-      aria-label="牌局数据与回放"
+      aria-label="Hand Stats and Replay"
       data-testid="analytics-drawer"
       className="pointer-events-auto fixed inset-y-0 right-0 z-40 flex w-full sm:w-[410px] flex-col border-l border-white/[0.1] bg-[#0B0D0F] text-[#F3F1EC] shadow-2xl"
     >
@@ -610,16 +610,16 @@ export function TableAnalyticsDrawer({
       <div className="flex items-center justify-between border-b border-white/[0.08] px-5 py-3.5">
         <div className="flex items-baseline gap-2.5">
           <h2 className="font-display text-lg font-bold tracking-tight text-[#F5F2EB]">
-            牌局账簿与复盘
+            Hand Log and Review
           </h2>
           <span className="font-mono-num text-[11px] text-[#7E8883]">
-            第 {table.handNumber} 局
+            Hand {table.handNumber}
           </span>
         </div>
         <button
           type="button"
           onClick={onClose}
-          aria-label="收起牌局数据"
+          aria-label="Close hand stats"
           className="flex h-8 w-8 items-center justify-center rounded border border-white/[0.08] text-[#9AA5A0] hover:bg-white/[0.05] hover:text-white transition-colors"
         >
           <X className="h-4 w-4" />
@@ -629,15 +629,15 @@ export function TableAnalyticsDrawer({
       {/* Restraint Tab Bar */}
       <div
         role="tablist"
-        aria-label="牌局数据分页"
+        aria-label="Hand stats tabs"
         className="grid grid-cols-5 border-b border-white/[0.08] bg-[#090B0C] text-[11px] sm:text-xs"
       >
         {[
-          { id: 'standings' as const, label: '局内排行', icon: Trophy },
-          { id: 'trends' as const, label: '筹码趋势', icon: TrendingUp },
-          { id: 'pot_d3' as const, label: '底池统计', icon: Activity },
-          { id: 'insights' as const, label: '风格洞察', icon: PieChartIcon },
-          { id: 'replay' as const, label: '手牌回放', icon: History },
+          { id: 'standings' as const, label: 'Standings', icon: Trophy },
+          { id: 'trends' as const, label: 'Chip Trends', icon: TrendingUp },
+          { id: 'pot_d3' as const, label: 'Pot Stats', icon: Activity },
+          { id: 'insights' as const, label: 'Player Insights', icon: PieChartIcon },
+          { id: 'replay' as const, label: 'Hand Replay', icon: History },
         ].map((tab) => {
           const Icon = tab.icon;
           const active = activeTab === tab.id;
@@ -668,19 +668,19 @@ export function TableAnalyticsDrawer({
           <div className="space-y-4" data-testid="in-table-standings-panel">
             <div className="grid grid-cols-3 divide-x divide-white/[0.08] border-y border-white/[0.08] py-2.5">
               <div className="px-2">
-                <div className="text-[11px] text-[#7E8883]">在座人数</div>
+                <div className="text-[11px] text-[#7E8883]">Players Seated</div>
                 <div className="font-mono-num mt-0.5 text-sm font-semibold text-[#F3F1EC]">
-                  {table.players.length} 人
+                  {table.players.length} players
                 </div>
               </div>
               <div className="px-3">
-                <div className="text-[11px] text-[#7E8883]">桌内总筹码</div>
+                <div className="text-[11px] text-[#7E8883]">Total Chips</div>
                 <div className="font-mono-num mt-0.5 text-sm font-semibold text-[#E8CF96]">
                   {totalTableChips.toLocaleString()}
                 </div>
               </div>
               <div className="px-3">
-                <div className="text-[11px] text-[#7E8883]">我的顺位</div>
+                <div className="text-[11px] text-[#7E8883]">My Position</div>
                 <div className="font-mono-num mt-0.5 text-sm font-semibold text-[#8CC9AA]">
                   {myStandingRank ? `#${myStandingRank}` : '—'}
                 </div>
@@ -688,13 +688,13 @@ export function TableAnalyticsDrawer({
             </div>
 
             <div className="flex items-baseline justify-between">
-              <h3 className="text-xs font-semibold text-[#EAE6DC]">本桌实时筹码排行</h3>
-              <span className="text-[11px] text-[#7E8984]">按当前筹码与局内盈亏</span>
+              <h3 className="text-xs font-semibold text-[#EAE6DC]">Live Table Standings</h3>
+              <span className="text-[11px] text-[#7E8984]">By current stack and hand P/L</span>
             </div>
 
             {inTableStandings.length === 0 ? (
               <div className="flex h-40 items-center justify-center border-y border-white/[0.08] text-xs text-[#7E8984]">
-                当前牌桌暂无在座玩家
+                No players are currently seated.
               </div>
             ) : (
               <div className="divide-y divide-white/[0.08] border-y border-white/[0.08]">
@@ -736,23 +736,23 @@ export function TableAnalyticsDrawer({
                             </span>
                             {isSelf && (
                               <span className="text-[10px] font-semibold text-[#D4A853] shrink-0">
-                                你
+                                You
                               </span>
                             )}
                             {row.player.isBot && (
                               <Bot
                                 className="h-3 w-3 text-[#8E9893] shrink-0"
-                                aria-label="陪练"
+                                aria-label="AI player"
                               />
                             )}
                           </div>
                           <div className="mt-0.5 flex items-center gap-2 font-mono-num text-[10px] text-[#838D88]">
                             <span>
-                              胜 {row.handsWon}/{row.handsPlayed} ({row.winRate}%)
+                              Won {row.handsWon}/{row.handsPlayed} ({row.winRate}%)
                             </span>
                             {(row.player.winStreak ?? 0) >= 2 && (
                               <span className="text-[#E8CF96]">
-                                {row.player.winStreak}连胜
+                                {row.player.winStreak} win streak
                               </span>
                             )}
                           </div>
@@ -790,8 +790,8 @@ export function TableAnalyticsDrawer({
             {/* Multi-Player Chip Trend */}
             <section className="space-y-2.5">
               <div className="flex items-baseline justify-between">
-                <h3 className="text-xs font-semibold text-[#EAE6DC]">玩家筹码走势</h3>
-                <span className="text-[11px] text-[#7E8984]">按手数记录</span>
+                <h3 className="text-xs font-semibold text-[#EAE6DC]">Player Chip Trends</h3>
+                <span className="text-[11px] text-[#7E8984]">By hand</span>
               </div>
               <div className="h-48 w-full pt-1">
                 <ResponsiveContainer width="100%" height="100%">
@@ -850,8 +850,8 @@ export function TableAnalyticsDrawer({
 
             <div className="space-y-3 border-t border-white/[0.08] pt-5">
               <div className="flex items-baseline justify-between">
-                <h3 className="text-xs font-semibold text-[#EAE6DC]">房间历史底池规模</h3>
-                <span className="text-[11px] text-[#7E8984]">点击节点查看明细</span>
+                <h3 className="text-xs font-semibold text-[#EAE6DC]">Historical Pot Sizes</h3>
+                <span className="text-[11px] text-[#7E8984]">Select a point to view details</span>
               </div>
               <D3RoomPotHistoryChart hands={handHistory} />
             </div>
@@ -861,10 +861,10 @@ export function TableAnalyticsDrawer({
         {activeTab === 'insights' && (
           <div className="space-y-5" data-testid="recharts-insights-panel">
             <div className="flex items-center justify-between gap-2">
-              <h3 className="text-xs font-semibold text-[#EAE6DC]">牌手风格与胜率分析</h3>
+              <h3 className="text-xs font-semibold text-[#EAE6DC]">Player Style and Win Rate</h3>
               {Object.keys(playerStatsMap).length > 1 && (
                 <select
-                  aria-label="选择洞察玩家"
+                  aria-label="Select player to analyze"
                   value={effectiveStatId}
                   onChange={(e) => setSelectedStatPlayerId(e.target.value)}
                   className="rounded border border-white/[0.12] bg-[#121619] px-2 py-1 text-[11px] text-[#F3F1EC] focus:border-[#D4A853] focus:outline-none"
@@ -881,13 +881,13 @@ export function TableAnalyticsDrawer({
             {/* Unboxed Header Strip */}
             <div className="flex items-center justify-between border-y border-white/[0.08] py-2.5 text-xs">
               <div>
-                <div className="text-[11px] text-[#7E8883]">分析对象</div>
+                <div className="text-[11px] text-[#7E8883]">Player Analyzed</div>
                 <div className="mt-0.5 font-semibold text-[#F3F1EC]">
                   {selectedStat.playerName}
                 </div>
               </div>
               <div className="text-right">
-                <div className="text-[11px] text-[#7E8883]">牌风画像</div>
+                <div className="text-[11px] text-[#7E8883]">Playing Style</div>
                 <div className="mt-0.5 font-semibold text-[#E8CF96]">
                   {getPlayStyleLabel(vpipPct, winRatePct, selectedStat.handsPlayed)}
                 </div>
@@ -899,7 +899,7 @@ export function TableAnalyticsDrawer({
               {donutMetrics.map((m) => {
                 const pieData = [
                   { name: m.label, value: Math.max(0.01, m.pct) },
-                  { name: '其余', value: Math.max(0.01, 100 - m.pct) },
+                  { name: 'Other', value: Math.max(0.01, 100 - m.pct) },
                 ];
                 return (
                   <div key={m.label} className="flex flex-col items-center px-1.5">
@@ -928,7 +928,7 @@ export function TableAnalyticsDrawer({
                     <div className="mt-1 text-[11px] font-medium text-[#E5DFD3] text-center">
                       {m.label}
                     </div>
-                    <div className="font-mono-num text-[10px] text-[#7D8782]">{m.sub} 局</div>
+                    <div className="font-mono-num text-[10px] text-[#7D8782]">{m.sub} hands</div>
                   </div>
                 );
               })}
@@ -937,19 +937,19 @@ export function TableAnalyticsDrawer({
             {/* Hairline Summary Ledger */}
             <div className="border-t border-white/[0.08] pt-3 text-xs space-y-2 text-[#9DA7A2]">
               <div className="flex justify-between">
-                <span>累计参与手数</span>
+                <span>Total Hands Played</span>
                 <span className="font-mono-num font-semibold text-[#F3F1EC]">
-                  {selectedStat.handsPlayed} 局
+                  {selectedStat.handsPlayed} hands
                 </span>
               </div>
               <div className="flex justify-between">
-                <span>主动入局 (VPIP)</span>
+                <span>Voluntarily Put Money In (VPIP)</span>
                 <span className="font-mono-num font-semibold text-[#B4C4D2]">
-                  {selectedStat.vpipHands} 局 ({vpipPct}%)
+                  {selectedStat.vpipHands} hands ({vpipPct}%)
                 </span>
               </div>
               <div className="flex justify-between">
-                <span>进入摊牌 / 摊牌夺冠</span>
+                <span>Reached Showdown / Won at Showdown</span>
                 <span className="font-mono-num font-semibold text-[#8CC9AA]">
                   {selectedStat.showdownReached} / {selectedStat.showdownWon}
                 </span>
@@ -962,14 +962,14 @@ export function TableAnalyticsDrawer({
           <div className="space-y-3" data-testid="hand-replay-panel">
             <div className="flex items-baseline justify-between">
               <h3 className="text-xs font-semibold text-[#EAE6DC]">
-                最近手牌回放 ({replayHandsDesc.length} 手)
+                Recent Hands ({replayHandsDesc.length})
               </h3>
-              <span className="text-[11px] text-[#7E8984]">点击展开逐街动作</span>
+              <span className="text-[11px] text-[#7E8984]">Select a hand to view each street</span>
             </div>
 
             {replayHandsDesc.length === 0 ? (
               <div className="flex h-44 items-center justify-center border-y border-white/[0.08] text-xs text-[#7E8984]">
-                当前尚无已结束手牌，完成 1 局后即可回放复盘
+                No completed hands yet. Finish a hand to review it here.
               </div>
             ) : (
               <div className="divide-y divide-white/[0.08] border-y border-white/[0.08]">
@@ -990,7 +990,7 @@ export function TableAnalyticsDrawer({
                         <div>
                           <div className="flex items-center gap-2 text-xs font-semibold text-[#F3F1EC]">
                             <span className="font-mono-num text-[#D4A853]">
-                              第 {h.handNumber} 局
+                              Hand {h.handNumber}
                             </span>
                             <span className="text-[#7E8883] font-normal">
                               {formatShortTime(h.timestamp)}
@@ -999,15 +999,15 @@ export function TableAnalyticsDrawer({
                           <div className="mt-0.5 text-[11px] text-[#9AA5A0]">
                             {h.winners
                               .map((w) => `${w.playerName} (${w.handName})`)
-                              .join('、') || '结算完成'}
+                              .join(', ') || 'Hand Complete'}
                           </div>
                         </div>
                         <div className="text-right shrink-0">
                           <div className="font-mono-num text-xs font-semibold text-[#E8CF96]">
-                            底池 {h.pot.toLocaleString()}
+                            Pot {h.pot.toLocaleString()}
                           </div>
                           <div className="text-[10px] text-[#7D8782]">
-                            {isExpanded ? '收起' : '展开'}
+                            {isExpanded ? 'Collapse' : 'Expand'}
                           </div>
                         </div>
                       </button>
@@ -1016,7 +1016,7 @@ export function TableAnalyticsDrawer({
                         <div className="border-t border-white/[0.06] py-3 space-y-3.5 text-xs">
                           {h.communityCards.length > 0 && (
                             <div>
-                              <div className="mb-1.5 text-[10px] text-[#7E8883]">公共牌</div>
+                              <div className="mb-1.5 text-[10px] text-[#7E8883]">Community Cards</div>
                               <div className="flex items-center gap-1.5">
                                 {h.communityCards.map((c, idx) => (
                                   <PlayingCard
@@ -1030,7 +1030,7 @@ export function TableAnalyticsDrawer({
                           )}
 
                           <div className="space-y-1.5">
-                            <div className="text-[10px] text-[#7E8883]">参与者与手牌</div>
+                            <div className="text-[10px] text-[#7E8883]">Players and Hands</div>
                             <div className="divide-y divide-white/[0.05]">
                               {h.players.map((sp) => (
                                 <div
@@ -1043,10 +1043,10 @@ export function TableAnalyticsDrawer({
                                         {sp.name}
                                       </span>
                                       {sp.folded && (
-                                        <span className="text-[10px] text-[#8A948F]">弃牌</span>
+                                        <span className="text-[10px] text-[#8A948F]">Folded</span>
                                       )}
                                       {sp.revealed && (
-                                        <span className="text-[10px] text-[#D4A853]">亮牌</span>
+                                        <span className="text-[10px] text-[#D4A853]">Revealed</span>
                                       )}
                                     </div>
                                     <span
@@ -1073,7 +1073,7 @@ export function TableAnalyticsDrawer({
                                       ))}
                                     </div>
                                   ) : (
-                                    <span className="text-[10px] text-[#6E7873]">未亮牌</span>
+                                    <span className="text-[10px] text-[#6E7873]">Not Revealed</span>
                                   )}
                                 </div>
                               ))}
@@ -1081,7 +1081,7 @@ export function TableAnalyticsDrawer({
                           </div>
 
                           <div className="space-y-1">
-                            <div className="text-[10px] text-[#7E8883]">动作时间线</div>
+                            <div className="text-[10px] text-[#7E8883]">Action Timeline</div>
                             <div className="max-h-40 overflow-y-auto divide-y divide-white/[0.04] pr-1">
                               {h.actions.map((act, idx) => (
                                 <div
@@ -1098,7 +1098,7 @@ export function TableAnalyticsDrawer({
                                     <span className="text-[#9AA5A0]">{act.actionLabel}</span>
                                   </div>
                                   <span className="font-mono-num text-[10px] text-[#7D8782] shrink-0">
-                                    池 {act.potAfter}
+                                    Pot {act.potAfter}
                                   </span>
                                 </div>
                               ))}

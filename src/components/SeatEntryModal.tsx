@@ -58,7 +58,7 @@ export function SeatEntryModal({
     e.preventDefault();
     const trimmed = name.trim();
     if (!trimmed) {
-      setLocalError('请输入昵称');
+      setLocalError('Enter a nickname.');
       inputRef.current?.focus();
       return;
     }
@@ -86,7 +86,7 @@ export function SeatEntryModal({
               id="seat-entry-title"
               className="font-display text-lg font-bold tracking-tight text-[#F6F3EC]"
             >
-              入座登记
+              Take a Seat
             </h2>
             <div className="mt-0.5 flex items-center gap-2 text-xs text-[#87928C]">
               <span className="truncate">{tableName}</span>
@@ -99,7 +99,7 @@ export function SeatEntryModal({
             type="button"
             data-testid="seat-entry-close-btn"
             onClick={onClose}
-            aria-label="关闭入座登记"
+            aria-label="Close seat registration"
             className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-[#86918B] hover:bg-white/[0.06] hover:text-white transition-colors cursor-pointer"
           >
             <X className="h-4 w-4" aria-hidden="true" />
@@ -113,7 +113,7 @@ export function SeatEntryModal({
               htmlFor="seat-entry-name-input"
               className="block text-xs font-medium text-[#A9B3AE] mb-2"
             >
-              昵称
+              Nickname
             </label>
             <input
               ref={inputRef}
@@ -121,7 +121,7 @@ export function SeatEntryModal({
               data-testid="seat-entry-name-input"
               type="text"
               maxLength={18}
-              placeholder="输入牌手昵称"
+              placeholder="Enter your player name"
               value={name}
               onChange={(e) => {
                 setName(e.target.value);
@@ -139,18 +139,18 @@ export function SeatEntryModal({
                 size="md"
               />
               <div className="min-w-0 flex-1">
-                <div className="text-xs font-medium text-[#DEDAD2]">沿用账号当前头像</div>
+                <div className="text-xs font-medium text-[#DEDAD2]">Use your account avatar</div>
                 <p className="mt-0.5 text-[11px] text-[#7E8883]">
-                  已登录账号无需重复选头像，可随时在个人中心更换
+                  You are signed in, so no need to select an avatar again. You can change it in your profile.
                 </p>
               </div>
             </div>
           ) : (
             <div>
               <div className="mb-2.5 flex items-center justify-between">
-                <span className="text-xs font-medium text-[#A9B3AE]">头像</span>
+                <span className="text-xs font-medium text-[#A9B3AE]">Avatar</span>
                 {isCustomAvatarDataUrl(avatar) && (
-                  <span className="text-[11px] text-[#D4A853]">已使用自定义头像</span>
+                  <span className="text-[11px] text-[#D4A853]">Custom avatar in use</span>
                 )}
               </div>
 
@@ -162,7 +162,7 @@ export function SeatEntryModal({
                       key={preset.id}
                       type="button"
                       data-testid={`seat-avatar-${preset.id}`}
-                      aria-label={`选择头像 ${preset.label}`}
+                      aria-label={`Select avatar ${preset.label}`}
                       aria-pressed={selected}
                       onClick={() => setAvatar(preset.id)}
                       className={`touch-manipulation flex flex-col items-center justify-center gap-1 rounded-md py-2 transition-colors cursor-pointer ${
@@ -197,7 +197,7 @@ export function SeatEntryModal({
             data-testid="seat-entry-confirm-btn"
             className="touch-manipulation flex h-11 w-full items-center justify-center gap-2 rounded bg-[#D4A853] px-4 text-sm font-bold text-[#0F1210] hover:bg-[#E1B968] transition-colors cursor-pointer"
           >
-            <span>确认入座</span>
+            <span>Join Table</span>
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </button>
         </form>

@@ -59,16 +59,16 @@ export function PlayerRadarChart({
     >
       <div className="flex items-center justify-between gap-2 text-[11px]">
         <span className="font-semibold text-[#EAE6DC] whitespace-nowrap">
-          六维雷达{aiCalibrated ? ' · 校准' : ''}
+          Six-Dimension Radar{aiCalibrated ? ' · Calibrated' : ''}
         </span>
         <div className="flex items-center gap-3 text-[10px] text-[#838D88] whitespace-nowrap">
           <span className="inline-flex items-center gap-1.5">
             <span className="inline-block h-[2px] w-2.5 bg-[#D4A853]" />
-            <span>实测</span>
+            <span>Observed</span>
           </span>
           <span className="inline-flex items-center gap-1.5">
             <span className="inline-block h-0 w-2.5 border-t border-dashed border-[#8CC9AA]" />
-            <span>GTO 基准</span>
+            <span>GTO Baseline</span>
           </span>
         </div>
       </div>
@@ -77,7 +77,7 @@ export function PlayerRadarChart({
         <svg
           viewBox="0 0 300 272"
           role="img"
-          aria-label="德州扑克六维性格雷达图"
+          aria-label="Texas Hold’em six-dimension player radar chart"
           className="h-auto w-full select-none overflow-visible"
         >
           {/* Concentric hexagonal hairline rings */}
@@ -224,12 +224,12 @@ export function PlayerRadarChart({
               {focusedAxis.label} · {focusedAxis.rawLabel}
             </span>
             <span className="font-mono-num text-[#9AA5A0] shrink-0">
-              {hasData ? focusedAxis.score : 0} / 基准 {focusedAxis.benchmark}
+              {hasData ? focusedAxis.score : 0} / Baseline {focusedAxis.benchmark}
             </span>
           </>
         ) : (
           <span className="text-[#7D8782] truncate">
-            {hasData ? '悬停任意维度查看实测与基准对比' : '完成首局实战后自动绘制'}
+            {hasData ? 'Hover over any dimension to compare observed results with the baseline' : 'The chart will appear after your first hand'}
           </span>
         )}
       </div>

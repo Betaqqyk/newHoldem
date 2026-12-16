@@ -142,6 +142,18 @@ export function SeatNode({
     }
     return 'border-[#64829E]/50 bg-[#0F171E]/94 text-[#B8D0E4]';
   })();
+  const persistentActionEnglish = (() => {
+    if (!persistentActionText) return '';
+    const amount = player.currentBet.toLocaleString();
+    if (persistentActionText.includes('全下')) return amount ? `All-in ${amount}` : 'All-in';
+    if (persistentActionText.includes('加注')) return `Raise ${amount}`;
+    if (persistentActionText.includes('下注')) return `Bet ${amount}`;
+    if (persistentActionText.includes('跟注')) return `Call ${amount}`;
+    if (persistentActionText.includes('弃牌')) return 'Fold';
+    if (persistentActionText.includes('小盲')) return `Small Blind ${amount}`;
+    if (persistentActionText.includes('大盲')) return `Big Blind ${amount}`;
+    return persistentActionText;
+  })();
   const hasTimedTurn = turnTimeoutSec > 0 && secondsRemaining !== null;
   const turnPct =
     isTurn && hasTimedTurn
@@ -186,7 +198,7 @@ export function SeatNode({
             ))
           ) : (
             <div className="flex h-[68px] sm:h-[90px] items-center rounded border border-dashed border-white/[0.1] bg-[#0B0E10]/74 px-4 text-xs text-[#7D8782]">
-              等待发牌
+              Waiting for cards
             </div>
           )}
         </div>
@@ -252,37 +264,37 @@ export function SeatNode({
             <div className="absolute -top-2.5 right-2.5 z-20 flex items-center gap-1">
               {isDealer && (
                 <span
-                  title="庄位 / 按钮位 (Dealer / Button)"
+                  title="Dealer / Button position"
                   data-testid={`badge-dealer-${player.id}`}
                   className="inline-flex h-5 items-center gap-1 rounded-full border border-[#D4A853]/75 bg-[#1B160C]/95 px-2 text-[10px] font-semibold tracking-tight text-[#F2DFAA] shadow-[0_2px_6px_rgba(0,0,0,0.55)]"
                 >
                   <span className="font-mono-num font-bold text-[#E8C56E]">D</span>
-                  <span>庄位</span>
+                  <span>BTN</span>
                 </span>
               )}
               {isSmallBlind && (
                 <span
-                  title="小盲位 (Small Blind)"
+                  title="Small blind position"
                   data-testid={`badge-sb-${player.id}`}
                   className="inline-flex h-5 items-center gap-1 rounded-full border border-[#7BA6B8]/55 bg-[#0D1A21]/95 px-2 text-[10px] font-semibold tracking-tight text-[#C7E0EB] shadow-[0_2px_6px_rgba(0,0,0,0.55)]"
                 >
                   <span className="font-mono-num font-bold text-[#95C7DC]">SB</span>
-                  <span>小盲</span>
+                  <span>SB</span>
                 </span>
               )}
               {isBigBlind && (
                 <span
-                  title="大盲位 (Big Blind)"
+                  title="Big blind position"
                   data-testid={`badge-bb-${player.id}`}
                   className="inline-flex h-5 items-center gap-1 rounded-full border border-[#C98574]/55 bg-[#221110]/95 px-2 text-[10px] font-semibold tracking-tight text-[#F0D3C8] shadow-[0_2px_6px_rgba(0,0,0,0.55)]"
                 >
                   <span className="font-mono-num font-bold text-[#E8CF96]">BB</span>
-                  <span>大盲</span>
+                  <span>BB</span>
                 </span>
               )}
               {showNonBlindPosition && (
                 <span
-                  title={`当前位置 (${positionLabel})`}
+                  title={`Current position (${positionLabel})`}
                   data-testid={`badge-pos-${player.id}`}
                   className="inline-flex h-5 items-center rounded-full border border-white/[0.18] bg-[#121619]/95 px-2 font-mono-num text-[10px] font-semibold tracking-tight text-[#D5DDD8] shadow-[0_2px_6px_rgba(0,0,0,0.55)]"
                 >
@@ -310,8 +322,8 @@ export function SeatNode({
                   else onOpenAchievements?.();
                 }}
                 data-testid={`profile-avatar-${player.id}`}
-                title="单击查看我的档案与成就"
-                aria-label={`查看 ${player.name} 的档案与成就`}
+                title="Click to view my profile and achievements"
+                aria-label={`View ${player.name}'s profile and achievements`}
                 className="group relative flex rounded-full focus-visible:outline-2 focus-visible:outline-[#D4A853] active:scale-95 transition-transform cursor-pointer"
               >
                 {nudgeFx && (
@@ -378,7 +390,7 @@ export function SeatNode({
                   <span className="inline-flex items-center gap-1.5 font-mono-num text-xs font-semibold">
                     {player.currentBet > 0 && (
                       <span className="text-[11px] font-normal text-[#9AA5A0]">
-                        注 {player.currentBet}
+                        Bet {player.currentBet}
                       </span>
                     )}
                     <span
@@ -386,17 +398,17 @@ export function SeatNode({
                         secondsRemaining <= 5 ? 'text-[#F87171]' : 'text-[#E8CF96]'
                       }
                     >
-                      行动 {secondsRemaining}s
+                      Act in {secondsRemaining}s
                     </span>
                   </span>
                 ) : isTurn ? (
                   <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#E8CF96]">
                     {player.currentBet > 0 && (
                       <span className="font-mono-num text-[11px] font-normal text-[#9AA5A0]">
-                        注 {player.currentBet}
+                        Bet {player.currentBet}
                       </span>
                     )}
-                    <span>行动中</span>
+                    <span>Acting</span>
                   </span>
                 ) : isWinner && winAmount ? (
                   <span className="font-mono-num text-xs font-semibold text-[#8CC9AA]">
@@ -407,7 +419,7 @@ export function SeatNode({
                     <span className="md:hidden">
                       <ChipStackVisual2D amount={player.currentBet} maxLayers={4} />
                     </span>
-                    <span>下注 {player.currentBet}</span>
+                    <span>Bet {player.currentBet}</span>
                   </span>
                 ) : player.lastActionLabel ? (
                   <span className="text-[11px] text-[#9AA5A0]">{player.lastActionLabel}</span>
@@ -472,37 +484,37 @@ export function SeatNode({
           <div className="absolute -top-2.5 right-2 z-20 flex items-center gap-1">
             {isDealer && (
               <span
-                title="庄位 / 按钮位 (Dealer / Button)"
+                title="Dealer / Button position"
                 data-testid={`badge-dealer-${player.id}`}
                 className="inline-flex h-[19px] items-center gap-0.5 rounded-full border border-[#D4A853]/75 bg-[#1B160C]/95 px-2 text-[9.5px] font-semibold tracking-tight text-[#F2DFAA] shadow-[0_2px_6px_rgba(0,0,0,0.55)]"
               >
                 <span className="font-mono-num font-bold text-[#E8C56E]">D</span>
-                <span>庄位</span>
+                <span>BTN</span>
               </span>
             )}
             {isSmallBlind && (
               <span
-                title="小盲位 (Small Blind)"
+                title="Small blind position"
                 data-testid={`badge-sb-${player.id}`}
                 className="inline-flex h-[19px] items-center gap-0.5 rounded-full border border-[#7BA6B8]/55 bg-[#0D1A21]/95 px-2 text-[9.5px] font-semibold tracking-tight text-[#C7E0EB] shadow-[0_2px_6px_rgba(0,0,0,0.55)]"
               >
                 <span className="font-mono-num font-bold text-[#95C7DC]">SB</span>
-                <span>小盲</span>
+                <span>SB</span>
               </span>
             )}
             {isBigBlind && (
               <span
-                title="大盲位 (Big Blind)"
+                title="Big blind position"
                 data-testid={`badge-bb-${player.id}`}
                 className="inline-flex h-[19px] items-center gap-0.5 rounded-full border border-[#C98574]/55 bg-[#221110]/95 px-2 text-[9.5px] font-semibold tracking-tight text-[#F0D3C8] shadow-[0_2px_6px_rgba(0,0,0,0.55)]"
               >
                 <span className="font-mono-num font-bold text-[#E8CF96]">BB</span>
-                <span>大盲</span>
+                <span>BB</span>
               </span>
             )}
             {showNonBlindPosition && (
               <span
-                title={`当前位置 (${positionLabel})`}
+                title={`Current position (${positionLabel})`}
                 data-testid={`badge-pos-${player.id}`}
                 className="inline-flex h-[19px] items-center rounded-full border border-white/[0.18] bg-[#121619]/95 px-2 font-mono-num text-[9.5px] font-semibold tracking-tight text-[#D5DDD8] shadow-[0_2px_6px_rgba(0,0,0,0.55)]"
               >
@@ -516,7 +528,7 @@ export function SeatNode({
           <button
             type="button"
             onClick={() => onRemoveBot(player.id)}
-            aria-label={`移除机器人 ${player.name}`}
+            aria-label={`Remove AI player ${player.name}`}
             className="absolute -top-2 -left-2 flex h-5 w-5 items-center justify-center rounded-full border border-white/15 bg-[#14181A] text-[#9AA6A1] hover:text-white transition-colors"
           >
             <X className="h-3 w-3" />
@@ -541,8 +553,8 @@ export function SeatNode({
               }}
               onDoubleClick={handleOpponentAvatarDoubleClick}
               data-testid={`nudge-avatar-${player.id}`}
-              title={`单击查看 ${player.name} 的档案与成就 · 双击提醒`}
-              aria-label={`单击查看 ${player.name} 档案与成就，双击提醒`}
+              title={`Click to view ${player.name}'s profile and achievements · Double-click to nudge`}
+              aria-label={`Click to view ${player.name}'s profile and achievements; double-click to nudge`}
               className="group relative flex rounded-full focus-visible:outline-2 focus-visible:outline-[#D4A853] active:scale-95 transition-transform cursor-pointer"
             >
               {nudgeFx && (
@@ -595,7 +607,7 @@ export function SeatNode({
                 )}
                 {player.isBot && (
                   <span className="shrink-0 text-[10px] font-normal text-[#7B8580]">
-                    陪练
+                    AI
                   </span>
                 )}
               </div>
@@ -613,7 +625,7 @@ export function SeatNode({
               {isFolded ? null : isTurn && secondsRemaining !== null ? (
                 <span className="inline-flex items-center gap-1 font-mono-num text-[11px] font-semibold">
                   {player.currentBet > 0 && (
-                    <span className="font-normal text-[#9AA5A0]">注 {player.currentBet}</span>
+                    <span className="font-normal text-[#9AA5A0]">Bet {player.currentBet}</span>
                   )}
                   <span
                     className={
@@ -632,14 +644,14 @@ export function SeatNode({
                   <span className="md:hidden">
                     <ChipStackVisual2D amount={player.currentBet} maxLayers={4} />
                   </span>
-                  <span>注 {player.currentBet}</span>
+                  <span>Bet {player.currentBet}</span>
                 </span>
               ) : player.lastActionLabel ? (
                 <span className="text-[11px] text-[#9AA5A0] whitespace-nowrap">
                   {player.lastActionLabel}
                 </span>
               ) : !player.connected && !player.isBot ? (
-                <span className="text-[11px] text-[#E07A7A]">离线</span>
+                <span className="text-[11px] text-[#E07A7A]">Offline</span>
               ) : null}
             </div>
           </div>
@@ -693,7 +705,7 @@ export function SeatNode({
           data-testid={`seat-street-action-${player.id}`}
           className={`pointer-events-none inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono-num text-[10.5px] font-semibold shadow-[0_3px_10px_rgba(0,0,0,0.5)] backdrop-blur-sm ${persistentActionTone}`}
         >
-          <span>{persistentActionText}</span>
+          <span>{persistentActionEnglish}</span>
           {player.currentBet > 0 && !persistentActionText.includes(String(player.currentBet)) && (
             <span className="text-[#E8CF96]">· {player.currentBet.toLocaleString()}</span>
           )}
@@ -720,7 +732,7 @@ export function SeatNode({
           </div>
           {player.folded ? (
             <span className="rounded bg-[#0A0D0F]/85 px-1.5 py-0.5 text-[10px] font-medium tracking-wide text-[#8C9691]">
-              弃牌亮牌
+              Reveal Folded Cards
             </span>
           ) : player.handEvaluation?.categoryName ? (
             <span

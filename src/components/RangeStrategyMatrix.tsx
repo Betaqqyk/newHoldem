@@ -102,7 +102,7 @@ export function RangeStrategyMatrix({
               filterMode === 'all' ? 'font-semibold text-[#E8CF96]' : 'text-[#7E8883] hover:text-white'
             }`}
           >
-            全部 169 格
+            All 169 Hands
           </button>
           <span aria-hidden="true" className="text-white/15">|</span>
           <button
@@ -114,7 +114,7 @@ export function RangeStrategyMatrix({
                 : 'text-[#7E8883] hover:text-white'
             }`}
           >
-            突出入池范围
+            Highlight Continue Range
           </button>
           {heroCanonicalHand && (
             <>
@@ -127,7 +127,7 @@ export function RangeStrategyMatrix({
                 }}
                 className="cursor-pointer font-mono-num text-[#D4A853] hover:text-[#F0D9A3] transition-colors"
               >
-                定位 {heroCanonicalHand}
+                Find {heroCanonicalHand}
               </button>
             </>
           )}
@@ -140,25 +140,25 @@ export function RangeStrategyMatrix({
           {macroSummary.raise > 0 && (
             <div
               style={{ width: `${macroSummary.raise}%`, backgroundColor: ACTION_COLORS.raise }}
-              title={`加注/下注 ${macroSummary.raise}%`}
+              title={`Raise/Bet ${macroSummary.raise}%`}
             />
           )}
           {macroSummary.call > 0 && (
             <div
               style={{ width: `${macroSummary.call}%`, backgroundColor: ACTION_COLORS.call }}
-              title={`跟注 ${macroSummary.call}%`}
+              title={`Call ${macroSummary.call}%`}
             />
           )}
           {macroSummary.check > 0 && (
             <div
               style={{ width: `${macroSummary.check}%`, backgroundColor: ACTION_COLORS.check }}
-              title={`过牌 ${macroSummary.check}%`}
+              title={`Check ${macroSummary.check}%`}
             />
           )}
           {macroSummary.fold > 0 && (
             <div
               style={{ width: `${macroSummary.fold}%`, backgroundColor: ACTION_COLORS.fold }}
-              title={`弃牌 ${macroSummary.fold}%`}
+              title={`Fold ${macroSummary.fold}%`}
             />
           )}
         </div>
@@ -167,28 +167,28 @@ export function RangeStrategyMatrix({
           <div className="flex flex-wrap items-center gap-3">
             <span className="inline-flex items-center gap-1.5">
               <span className="h-2 w-2 rounded-[2px]" style={{ backgroundColor: ACTION_COLORS.raise }} />
-              加注/下注 {macroSummary.raise}%
+              Raise/Bet {macroSummary.raise}%
             </span>
             {macroSummary.call > 0 && (
               <span className="inline-flex items-center gap-1.5">
                 <span className="h-2 w-2 rounded-[2px]" style={{ backgroundColor: ACTION_COLORS.call }} />
-                跟注 {macroSummary.call}%
+                Call {macroSummary.call}%
               </span>
             )}
             {macroSummary.check > 0 && (
               <span className="inline-flex items-center gap-1.5">
                 <span className="h-2 w-2 rounded-[2px]" style={{ backgroundColor: ACTION_COLORS.check }} />
-                过牌 {macroSummary.check}%
+                Check {macroSummary.check}%
               </span>
             )}
             {macroSummary.fold > 0 && (
               <span className="inline-flex items-center gap-1.5">
                 <span className="h-2 w-2 rounded-[2px] border border-white/15" style={{ backgroundColor: ACTION_COLORS.fold }} />
-                弃牌 {macroSummary.fold}%
+                Fold {macroSummary.fold}%
               </span>
             )}
           </div>
-          <span className="text-[#7E8883]">右上同花(s) · 左下非同花(o)</span>
+          <span className="text-[#7E8883]">Suited (s) upper right · Offsuit (o) lower left</span>
         </div>
       </div>
 
@@ -228,7 +228,7 @@ export function RangeStrategyMatrix({
                     ? 'ring-1 ring-inset ring-white/85 z-10 font-semibold text-white'
                     : 'text-[#F3F1EC]/90 hover:ring-1 hover:ring-inset hover:ring-white/60'
               }`}
-              title={`${cell.hand}: 加注 ${cell.mix.raise}% / 跟注 ${cell.mix.call}% / 过牌 ${cell.mix.check}% / 弃牌 ${cell.mix.fold}%`}
+              title={`${cell.hand}: Raise ${cell.mix.raise}% / Call ${cell.mix.call}% / Check ${cell.mix.check}% / Fold ${cell.mix.fold}%`}
             >
               {/* Subtle top hairline for significant Node-Lock exploit delta */}
               {hasBigExploitShift && (
@@ -256,24 +256,24 @@ export function RangeStrategyMatrix({
           <div className="flex flex-wrap items-center gap-2">
             <span className="font-mono-num font-bold text-[#E8CF96]">{activeCell.hand}</span>
             {activeCell.isHeroHand && (
-              <span className="text-[10px] font-semibold text-[#D4A853]">· 本局底牌</span>
+              <span className="text-[10px] font-semibold text-[#D4A853]">· Your Hand</span>
             )}
             <span aria-hidden="true" className="text-white/20">|</span>
             <span className="font-mono-num text-[11px] text-[#9AA5A0]">
-              存活 {activeCell.combos} 组合 · 权重 {activeCell.inRangePct}%
+              {activeCell.combos} combos · Range weight {activeCell.inRangePct}%
             </span>
           </div>
 
           <div className="flex flex-wrap items-center gap-3 font-mono-num text-[11px]">
-            <span className="text-[#E09B9B]">加注 {activeCell.mix.raise}%</span>
+            <span className="text-[#E09B9B]">Raise {activeCell.mix.raise}%</span>
             {activeCell.mix.call > 0 && (
-              <span className="text-[#8CC9AA]">跟注 {activeCell.mix.call}%</span>
+              <span className="text-[#8CC9AA]">Call {activeCell.mix.call}%</span>
             )}
             {activeCell.mix.check > 0 && (
-              <span className="text-[#9AB5CC]">过牌 {activeCell.mix.check}%</span>
+              <span className="text-[#9AB5CC]">Check {activeCell.mix.check}%</span>
             )}
             {activeCell.mix.fold > 0 && (
-              <span className="text-[#8A9490]">弃牌 {activeCell.mix.fold}%</span>
+              <span className="text-[#8A9490]">Fold {activeCell.mix.fold}%</span>
             )}
             <span aria-hidden="true" className="text-white/20">|</span>
             <span
@@ -293,7 +293,7 @@ export function RangeStrategyMatrix({
                       : 'text-[#7E8883]'
                 }`}
               >
-                (频差 {activeCell.deltaRaisePct >= 0 ? `+${activeCell.deltaRaisePct}` : activeCell.deltaRaisePct}%)
+                (Frequency delta {activeCell.deltaRaisePct >= 0 ? `+${activeCell.deltaRaisePct}` : activeCell.deltaRaisePct}%)
               </span>
             )}
           </div>

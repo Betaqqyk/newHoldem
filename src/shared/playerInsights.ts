@@ -175,39 +175,39 @@ export const SESSION_PATTERN_META: Record<
   { label: string; counterRisk: string; adaptationTip: string }
 > = {
   balanced: {
-    label: '均衡难读',
-    counterRisk: '暂无明显单向漏洞，对手难以偏离 GTO 剥削',
-    adaptationTip: '继续保持混合频率与尺度一致性。',
+    label: 'Balanced and Unreadable',
+    counterRisk: 'No clear one-sided leaks. Opponents have little reason to deviate from GTO against you.',
+    adaptationTip: 'Keep your mixed frequencies and bet sizes consistent.',
   },
   overfolder_nit: {
-    label: '过度弃牌 / 紧缩',
-    counterRisk: '对手/陪练会提高对你的偷盲、3-Bet 轻度施压与持续下注诈唬频率',
-    adaptationTip: '面对 1/2 池以下下注守住 MDF 防线，适当用带阻断牌的听牌反加反制。',
+    label: 'Overfolding / Too Tight',
+    counterRisk: 'Opponents and AI players may steal your blinds more often and apply light 3-bet and continuation-bet pressure.',
+    adaptationTip: 'Defend your MDF against bets of half-pot or less, and consider check-raising draws with blockers.',
   },
   calling_station: {
-    label: '粘滞跟注站',
-    counterRisk: '对手/陪练会大幅减少纯诈唬，改为用中等顶对以上做更大尺度的薄价值收割',
-    adaptationTip: '面对多街连续大尺度下注果断止损，同时用强牌主动加注而非一味被动跟注。',
+    label: 'Sticky Calling Station',
+    counterRisk: 'Opponents and AI players may bluff less and value-bet larger with hands as weak as a medium top pair.',
+    adaptationTip: 'Fold more readily against large bets across multiple streets, and raise strong hands instead of only calling.',
   },
   maniac_bluffer: {
-    label: '高频诈唬 / 疯狂施压',
-    counterRisk: '对手/陪练会放宽抓鸡跟注范围，并用超强牌慢打设陷阱等你持续开火',
-    adaptationTip: '收紧无阻断牌的空气多街诈唬，拿到中等牌力多用过牌控池。',
+    label: 'Frequent Bluffs / Aggressive Pressure',
+    counterRisk: 'Opponents and AI players may call lighter and slow-play very strong hands to trap your continued aggression.',
+    adaptationTip: 'Reduce multi-street bluffs with no blockers, and check back medium-strength hands to control the pot.',
   },
   cbet_spammer: {
-    label: '无差别高频 C-Bet',
-    counterRisk: '对手/陪练会在翻牌更频繁浮跟（Float）并在湿润面用过牌加注反击',
-    adaptationTip: '湿润低张面降低持续下注频率，把部分强对子与听牌编入过牌范围保护。',
+    label: 'Automatic High-Frequency C-Bets',
+    counterRisk: 'Opponents and AI players may float more often on the flop and check-raise wet boards.',
+    adaptationTip: 'C-bet less on wet, low-card boards, and protect your checking range with some strong pairs and draws.',
   },
   limp_passive: {
-    label: '翻前高频平跟',
-    counterRisk: '对手/陪练会用更宽范围在后位加注隔离你，并在翻后用范围优势持续施压',
-    adaptationTip: '改用「加注或弃牌」策略，减少公开平跟暴露手牌上限。',
+    label: 'Frequent Preflop Limping',
+    counterRisk: 'Opponents and AI players may isolate you more widely from late position and pressure you postflop with range advantage.',
+    adaptationTip: 'Adopt a raise-or-fold strategy and limp less to avoid capping your range.',
   },
   fit_or_fold: {
-    label: '击中即打 / 不中即弃',
-    counterRisk: '对手/陪练会在翻牌极高频轻度持续下注收割底池，一旦你反击则迅速撤退',
-    adaptationTip: '翻牌适当保留带后门花顺听牌的高张进行浮跟，增加转牌反击与平衡度。',
+    label: 'Fit-or-Fold',
+    counterRisk: 'Opponents and AI players may frequently use small flop bets to take the pot, then retreat when you fight back.',
+    adaptationTip: 'Float some high-card hands with backdoor draws to balance your range and create turn opportunities to fight back.',
   },
 };
 
@@ -681,7 +681,7 @@ export function computePokerRadarProfile(
   return [
     {
       key: 'vpip',
-      label: '入池活跃',
+      label: 'VPIP',
       metricCode: 'VPIP',
       score: vpipScore,
       benchmark: 42,
@@ -689,7 +689,7 @@ export function computePokerRadarProfile(
     },
     {
       key: 'pfr',
-      label: '翻前主动',
+      label: 'Preflop Aggression',
       metricCode: 'PFR',
       score: pfrScore,
       benchmark: 49,
@@ -697,7 +697,7 @@ export function computePokerRadarProfile(
     },
     {
       key: 'aggPct',
-      label: '翻后进攻',
+      label: 'Postflop Aggression',
       metricCode: 'Agg%',
       score: aggScore,
       benchmark: 62,
@@ -705,7 +705,7 @@ export function computePokerRadarProfile(
     },
     {
       key: 'cbet',
-      label: '持续施压',
+      label: 'Pressure',
       metricCode: 'C-Bet',
       score: cbetScore,
       benchmark: 60,
@@ -713,7 +713,7 @@ export function computePokerRadarProfile(
     },
     {
       key: 'showdown',
-      label: '摊牌胜率',
+      label: 'Showdown Win Rate',
       metricCode: 'W$SD',
       score: showdownScore,
       benchmark: 55,
@@ -721,15 +721,15 @@ export function computePokerRadarProfile(
     },
     {
       key: 'discipline',
-      label: '决策纪律',
-      metricCode: '纪律',
+      label: 'Decision Discipline',
+      metricCode: 'Discipline',
       score: disciplineScore,
       benchmark: 78,
       rawLabel:
         reviewAccuracyPct !== null
           ? `${reviewAccuracyPct}%`
           : hasHands
-            ? `${disciplineScore}分`
+            ? `${disciplineScore} pts`
             : '—',
     },
   ];
@@ -749,12 +749,12 @@ export function buildPlayerPersonaReport(
     hands === 0 ? 'empty' : hands < 10 ? 'early' : hands < 40 ? 'developing' : 'solid';
   const maturityLabel =
     maturity === 'empty'
-      ? '尚未记录对局'
+      ? 'No hands recorded'
       : maturity === 'early'
-        ? `初阶样本 (${hands} 局 · 持续校准中)`
+        ? `Early sample (${hands} hands · calibrating)`
         : maturity === 'developing'
-          ? `中期画像 (${hands} 局)`
-          : `稳定画像 (${hands} 局)`;
+          ? `Developing profile (${hands} hands)`
+          : `Stable profile (${hands} hands)`;
 
   const vpipPct = pct(s.vpipHands, hands);
   const pfrPct = pct(s.pfrHands, hands);
@@ -830,9 +830,9 @@ export function buildPlayerPersonaReport(
       maturityLabel,
       archetype: {
         id: 'newcomer',
-        title: '画像待生成',
+        title: 'Profile Not Ready',
         englishTag: 'Uncharted',
-        summary: '完成几局牌桌实战后，系统将结合每局复盘与牌桌动态画像，自动总结你的性格特征、优势短板与习惯建议。',
+        summary: 'Play a few hands to let the system combine hand reviews and live table data into a summary of your tendencies, strengths, weaknesses, and habits.',
       },
       metrics,
       radarAxes,
@@ -852,58 +852,58 @@ export function buildPlayerPersonaReport(
   if (hands < 3) {
     archetype = {
       id: 'newcomer',
-      title: '初入牌室 · 观察中',
+      title: 'New to the Room · Observing',
       englishTag: 'Warmup',
-      summary: `当前已采集 ${hands} 局样本，初步入池率 ${vpipPct}%、加注率 ${pfrPct}%。再打 8–10 局后画像将更精准。`,
+      summary: `${hands} hands recorded so far. Your initial VPIP is ${vpipPct}% and PFR is ${pfrPct}%. Play 8–10 more hands for a more accurate profile.`,
     };
   } else if (vpipPct >= 46 && pfrPct >= 28 && aggressionFactor >= 2.3) {
     archetype = {
       id: 'maniac',
-      title: '高波动压迫型',
+      title: 'High-Variance Pressure Player',
       englishTag: 'Maniac / Hyper-LAG',
-      summary: '你极具侵略性，高频入池并持续向对手施压，能制造极高的弃牌率，但在缺乏范围支撑时容易被冷静对手反抓。',
+      summary: 'You play aggressively, enter many pots, and keep opponents under pressure. This can generate folds, but observant opponents may counterattack when your range lacks support.',
     };
   } else if (vpipPct >= 40 && pfrToVpipPct < 48 && aggressionFactor < 1.5) {
     archetype = {
       id: 'calling_station',
-      title: '粘滞跟注型',
+      title: 'Sticky Caller',
       englishTag: 'Calling Station',
-      summary: '你喜欢用较宽的起手牌看翻牌并倾向用跟注防守，很难被纯诈唬赶走，但往往错失主动权并在价值下注中持续流血。',
+      summary: 'You see flops with a wide range and tend to defend by calling. Pure bluffs may not push you out, but you can lose initiative and pay off value bets.',
     };
   } else if (vpipPct <= 19 && pfrToVpipPct >= 55) {
     archetype = {
       id: 'nit',
-      title: '沉稳岩石型',
+      title: 'Steady Rock',
       englishTag: 'Tight Rock / Nit',
-      summary: '起手牌纪律极强、极少涉险边缘底池，筹码曲线平稳；但过于保守容易在盲注位流失筹码并让对手轻松弃牌避让你的强牌。',
+      summary: 'You are selective with starting hands and avoid marginal pots, keeping your chip line steady. Playing too tightly can cost blinds and make opponents fold whenever you show strength.',
     };
   } else if (vpipPct >= 20 && vpipPct <= 33 && pfrToVpipPct >= 62 && aggressionFactor >= 1.7) {
     archetype = {
       id: 'tag',
-      title: '紧凶掌控型',
+      title: 'Tight-Aggressive Controller',
       englishTag: 'TAG · Tight Aggressive',
-      summary: '标准的赢家骨架：精选起手牌、主动争夺底池主导权，翻后价值与施压兼具，在各类牌桌中都具备长期正期望。',
+      summary: 'A strong winning framework: selective starting hands, active pot control, and a mix of postflop value and pressure. This style can produce positive expected value across many tables.',
     };
   } else if (vpipPct >= 33 && pfrPct >= 22 && aggressionFactor >= 1.8) {
     archetype = {
       id: 'lag',
-      title: '松凶节奏型',
+      title: 'Loose-Aggressive Pace Setter',
       englishTag: 'LAG · Loose Aggressive',
-      summary: '擅长利用位置与多街施压打乱对手节奏，牌面覆盖极广；若能在面对大尺度反击时保持止损纪律，上限极高。',
+      summary: 'You use position and multi-street pressure to disrupt opponents and play a wide range of boards. Strong discipline against large counterattacks can make this style very effective.',
     };
   } else if (vpipPct >= 34 && pfrToVpipPct < 55) {
     archetype = {
       id: 'loose_passive',
-      title: '松散保守型',
+      title: 'Loose-Passive Player',
       englishTag: 'Loose Passive',
-      summary: '入池意愿较高但较少在翻前主动加注隔离，翻后偏重跟注而非主动造池，容易陷入多人底池的尴尬局面。',
+      summary: 'You enter many pots but rarely raise to isolate before the flop. Calling more than betting postflop can leave you in difficult multiway pots.',
     };
   } else {
     archetype = {
       id: 'balanced',
-      title: '均衡稳健型',
+      title: 'Balanced and Steady',
       englishTag: 'Balanced Regular',
-      summary: '你的入池频率与翻后攻防较为均衡，既不过度松散也不死板保守，接下来只需针对细微漏损打磨尺度即可进阶。',
+      summary: 'Your preflop participation and postflop play are balanced. Refine bet sizing to address smaller leaks and keep improving.',
     };
   }
 
@@ -916,51 +916,51 @@ export function buildPlayerPersonaReport(
   if (vpipPct >= 20 && vpipPct <= 34) {
     strengths.push({
       id: 'str-vpip',
-      title: '起手牌纪律清晰',
-      evidence: `VPIP ${vpipPct}%（标准区间 20%–32%）`,
-      detail: '没有被无聊感拖进劣质底池，也没有紧到错失可盈利起手牌，翻前底盘扎实。',
+      title: 'Disciplined Starting Hands',
+      evidence: `VPIP ${vpipPct}% (target range: 20%–32%)`,
+      detail: 'You avoid weak hands without folding too many profitable opportunities. Your preflop foundation is solid.',
     });
   } else if (vpipPct > 38) {
     weaknesses.push({
       id: 'weak-loose-vpip',
-      title: '翻前入池范围过宽',
-      evidence: `VPIP ${vpipPct}%（偏高，建议压回 22%–32%）`,
-      detail: '过多用弱同花、杂色隔张或低踢脚牌入池，翻后频繁落入被压制（Dominated）的被动局面。',
-      actionableTip: '在前位（UTG/HJ）果断弃掉弱 A/K 杂色与小杂色连张，把宽范围留给按钮位。',
+      title: 'Preflop Range Too Wide',
+      evidence: `VPIP ${vpipPct}% (high; consider targeting 22%–32%)`,
+      detail: 'You enter too often with weak suited hands, offsuit gappers, or low kickers, leaving you dominated after the flop.',
+      actionableTip: 'Fold weak offsuit aces and kings and low suited connectors from early positions (UTG/HJ). Save wider ranges for the button.',
     });
   } else if (hands >= 6 && vpipPct < 17) {
     weaknesses.push({
       id: 'weak-tight-vpip',
-      title: '翻前范围过窄，盲注流失偏快',
-      evidence: `VPIP ${vpipPct}%（偏紧）`,
-      detail: '只等待顶级强牌会让你在盲注循环中持续失血，且一旦加注容易被对手读出超强牌而集体弃牌。',
-      actionableTip: '在 CO/BTN 位适当加入同花连张（如 76s–JTs）与同花 A（A2s–A9s）作为开池偷盲牌。',
+      title: 'Preflop Range Too Tight',
+      evidence: `VPIP ${vpipPct}% (tight)`,
+      detail: 'Waiting only for premium hands can steadily cost you blinds, and opponents may fold whenever you raise.',
+      actionableTip: 'Open more suited connectors (such as 76s–JTs) and suited aces (A2s–A9s) from the cutoff and button to steal blinds.',
     });
   }
 
   if (s.vpipHands >= 3 && pfrToVpipPct >= 68) {
     goodHabits.push({
       id: 'gh-initiative',
-      title: '善于用加注争取翻前主动权',
-      evidence: `PFR/VPIP 比值 ${pfrToVpipPct}%（PFR ${pfrPct}%）`,
-      detail: '入池时优先通过公开加注或 3-Bet 拿主导权，而不是被动跟注，使翻后持续下注更具威慑力。',
+      title: 'Takes Preflop Initiative',
+      evidence: `PFR/VPIP ratio ${pfrToVpipPct}% (PFR ${pfrPct}%)`,
+      detail: 'You often enter pots with a raise or 3-bet instead of calling, which makes your postflop continuation bets more credible.',
     });
   }
 
   if (hands >= 5 && limpPct >= 18) {
     badHabits.push({
       id: 'bh-limp',
-      title: '翻前平跟（Limp）偏多',
-      evidence: `平跟入池率 ${limpPct}%（建议控制在 8% 以内）`,
-      detail: '公开平跟既无法直接收下盲注，又容易把底池拖入多人混战，同时清晰暴露你缺少顶级强牌的上限。',
-      actionableTip: '采用「加注或弃牌（Raise or Fold）」原则：值得玩的牌统一加注 2.5BB–3BB，边缘牌直接弃牌。',
+      title: 'Frequent Preflop Limping',
+      evidence: `Limp rate ${limpPct}% (target: under 8%)`,
+      detail: 'Open-limping cannot win the blinds immediately, often creates multiway pots, and can reveal that your range lacks premium hands.',
+      actionableTip: 'Use a raise-or-fold approach: raise playable hands to 2.5–3 BB and fold marginal hands.',
     });
   } else if (hands >= 6 && limpPct <= 6 && s.vpipHands >= 2) {
     goodHabits.push({
       id: 'gh-no-limp',
-      title: '极少无意义翻前平跟',
-      evidence: `平跟率仅 ${limpPct}%`,
-      detail: '保持了干净的「加注或弃牌」翻前结构，让对手很难从你的入池方式直接读穿手牌强度。',
+      title: 'Rarely Limping Preflop',
+      evidence: `Limp rate: ${limpPct}%`,
+      detail: 'Your raise-or-fold preflop structure makes it harder for opponents to read your hand strength from how you enter the pot.',
     });
   }
 
@@ -969,17 +969,17 @@ export function buildPlayerPersonaReport(
     if (posAwarenessDiff >= 10) {
       goodHabits.push({
         id: 'gh-position',
-        title: '具备鲜明的位置意识',
-        evidence: `后位入池 ${lateVpip}% vs 前位 ${earlyVpip}%（差值 +${posAwarenessDiff}%）`,
-        detail: '懂得在前位收紧、在后位利用信息优势扩大入池与施压，这是长期赢家的核心习惯。',
+        title: 'Strong Positional Awareness',
+        evidence: `Late-position VPIP ${lateVpip}% vs early-position ${earlyVpip}% (difference +${posAwarenessDiff}%)`,
+        detail: 'You tighten up in early position and use your information advantage to play more hands and apply pressure in late position.',
       });
     } else if (posAwarenessDiff <= 0 && (earlyVpip ?? 0) >= 28) {
       badHabits.push({
         id: 'bh-position',
-        title: '前位与后位缺少范围区分',
-        evidence: `前位入池 ${earlyVpip}%，不低于后位 ${lateVpip}%`,
-        detail: '在缺乏位置优势的座位玩了太多边缘牌，翻后需要率先表态，极易被后位对手控池或剥削。',
-        actionableTip: '前位只保留强对子、强高张与高同花连张；边缘投机牌集中放到按钮位（BTN）再开池。',
+        title: 'Ranges Too Similar Across Positions',
+        evidence: `Early-position VPIP ${earlyVpip}% is not lower than late-position VPIP ${lateVpip}%`,
+        detail: 'You play too many marginal hands without positional advantage and may be exploited by players acting after you.',
+        actionableTip: 'Keep early-position ranges to strong pairs, strong broadways, and high suited connectors. Save speculative hands for the button.',
       });
     }
   }
@@ -989,25 +989,25 @@ export function buildPlayerPersonaReport(
     if (aggressionFactor >= 1.8 && aggressionFactor <= 4.2) {
       strengths.push({
         id: 'str-af',
-        title: '翻后攻守节奏紧凑有力',
-        evidence: `翻后激进因子 AF ${aggressionFactor}（推荐 2.0–3.5）`,
-        detail: '下注与加注占比健康，能够主动给强牌打价值，也能用听牌半诈唬施压，而非一味被动跟注。',
+        title: 'Balanced Postflop Aggression',
+        evidence: `Postflop aggression factor ${aggressionFactor} (target: 2.0–3.5)`,
+        detail: 'Your bet and raise frequency is healthy. You value-bet strong hands and apply pressure with semi-bluffs instead of only calling.',
       });
     } else if (aggressionFactor < 1.2) {
       badHabits.push({
         id: 'bh-passive',
-        title: '翻后偏被动，跟注过多',
-        evidence: `翻后 AF ${aggressionFactor}（下注/加注 ${s.postflopBetsRaises} 次 vs 跟注 ${s.postflopCalls} 次）`,
-        detail: '过度依赖跟注放弃了弃牌率（Fold Equity），也常在拿强牌时少收价值。',
-        actionableTip: '拿强听牌或顶对好踢脚时主动下注/加注，减少用弱中对一路被动跟到底的习惯。',
+        title: 'Passive Postflop Play',
+        evidence: `Postflop AF ${aggressionFactor} (${s.postflopBetsRaises} bets/raises vs ${s.postflopCalls} calls)`,
+        detail: 'Calling too often gives up fold equity and can leave value on the table when you have a strong hand.',
+        actionableTip: 'Bet or raise strong draws and top pair with a good kicker. Avoid passively calling multiple streets with weak middle pairs.',
       });
     } else if (aggressionFactor > 4.5 && (wsdPct ?? 100) < 48) {
       badHabits.push({
         id: 'bh-over-aggro',
-        title: '翻后过度猛打，诈唬频率偏高',
-        evidence: `翻后 AF ${aggressionFactor}${wsdPct !== null ? ` · 摊牌胜率 ${wsdPct}%` : ''}`,
-        detail: '几乎不留过牌保护与抓鸡跟注范围，遇到冷静对手反击或跟注站时容易把大底池送出去。',
-        actionableTip: '中等摊牌价值牌（如中对、弱顶对）多用过牌控池；诈唬优先选择带阻断牌的组合。',
+        title: 'Overly Aggressive Postflop',
+        evidence: `Postflop AF ${aggressionFactor}${wsdPct !== null ? ` · Showdown win rate ${wsdPct}%` : ''}`,
+        detail: 'You may not protect your checking and bluff-catching ranges enough, making it costly against patient opponents and calling stations.',
+        actionableTip: 'Check back medium showdown-value hands such as middle pair or a weak top pair. Prefer bluffing with blocker combinations.',
       });
     }
   }
@@ -1016,25 +1016,25 @@ export function buildPlayerPersonaReport(
     if (cbetPct >= 48 && cbetPct <= 75) {
       goodHabits.push({
         id: 'gh-cbet',
-        title: '持续下注（C-Bet）频率克制有效',
-        evidence: `C-Bet 频率 ${cbetPct}%（${s.cbetCount}/${s.cbetOpps}）`,
-        detail: '懂得结合牌面结构选择性持续施压，既保留了范围优势变现，又避免无脑全频 C-Bet 被对手浮跟反制。',
+        title: 'Effective Continuation-Bet Frequency',
+        evidence: `C-bet frequency ${cbetPct}% (${s.cbetCount}/${s.cbetOpps})`,
+        detail: 'You choose continuation bets based on board texture, realizing your range advantage without c-betting automatically and getting floated.',
       });
     } else if (cbetPct > 82 && s.cbetOpps >= 3) {
       badHabits.push({
         id: 'bh-cbet-spam',
-        title: '翻牌无差别高频 C-Bet',
-        evidence: `C-Bet 高达 ${cbetPct}%（${s.cbetCount}/${s.cbetOpps}）`,
-        detail: '在湿润中小连张牌面也机械持续下注，容易被对手过牌加注或转牌浮跟偷池反制。',
-        actionableTip: '高牌干燥面可高频小额（33%池）C-Bet；湿润低张多人面多过牌控池。',
+        title: 'Automatic High-Frequency Flop C-Bets',
+        evidence: `C-bet frequency: ${cbetPct}% (${s.cbetCount}/${s.cbetOpps})`,
+        detail: 'You may be c-betting mechanically on wet, connected boards, inviting check-raises or turn floats.',
+        actionableTip: 'C-bet small (33% pot) more often on dry, high-card boards. Check more often on wet, low-card multiway boards.',
       });
     } else if (cbetPct < 35 && s.cbetOpps >= 3) {
       weaknesses.push({
         id: 'weak-low-cbet',
-        title: '翻后延续主动权不足',
-        evidence: `C-Bet 仅 ${cbetPct}%（${s.cbetCount}/${s.cbetOpps}）`,
-        detail: '翻前加注建立的范围优势在翻牌白白拱手相让，让对手免费看转牌实现低胜率听牌。',
-        actionableTip: '翻前作为加注者在 A/K 高牌干燥面上，即便未击中也可高频采用 1/3 底池轻度持续下注。',
+        title: 'Not Following Through Postflop',
+        evidence: `C-bet frequency: ${cbetPct}% (${s.cbetCount}/${s.cbetOpps})`,
+        detail: 'You may be giving up your preflop range advantage and letting opponents see the turn for free with weak draws.',
+        actionableTip: 'As the preflop raiser, consider frequent small (one-third pot) c-bets on dry ace- or king-high boards, even when you miss.',
       });
     }
   }
@@ -1044,17 +1044,17 @@ export function buildPlayerPersonaReport(
     if (wsdPct >= 54) {
       strengths.push({
         id: 'str-wsd',
-        title: '摊牌胜率出色，价值判断准确',
-        evidence: `W$SD 摊牌胜率 ${wsdPct}%（WTSD ${wtsdPct}%）`,
-        detail: '走到河牌摊牌时往往握有范围领先牌力，很少把筹码白白捐给明显更强的牌型。',
+        title: 'Strong Showdown Results',
+        evidence: `W$SD ${wsdPct}% (WTSD ${wtsdPct}%)`,
+        detail: 'When you reach showdown, you often have the stronger range and rarely pay off clearly superior hands.',
       });
     } else if (wtsdPct >= 42 && wsdPct <= 44) {
       badHabits.push({
         id: 'bh-station-showdown',
-        title: '过度恋牌，河牌止损偏慢',
-        evidence: `摊牌率 WTSD ${wtsdPct}% 偏高 · 摊牌胜率仅 ${wsdPct}%`,
-        detail: '面对多街持续重注仍难以放下边缘成牌，导致大底池摊牌胜率偏低。',
-        actionableTip: '面对对手转牌+河牌连续重注时，对照底池赔率评估对手价值组合，果断弃掉无阻断牌的弱跟注牌。',
+        title: 'Calling Down Too Often',
+        evidence: `WTSD ${wtsdPct}% is high · W$SD only ${wsdPct}%`,
+        detail: 'You may be calling multiple streets with marginal made hands, lowering your win rate in large showdowns.',
+        actionableTip: 'Against repeated turn and river bets, compare pot odds with the opponent’s value range. Fold weak bluff-catchers without blockers.',
       });
     }
   }
@@ -1063,18 +1063,18 @@ export function buildPlayerPersonaReport(
     if (foldToBetPct >= 62) {
       weaknesses.push({
         id: 'weak-overfold',
-        title: '面对加注/下注弃牌过快',
-        evidence: `面对下注弃牌率 ${foldToBetPct}%`,
-        detail: '防守频率低于最小防守频率（MDF），一旦被激进对手察觉，会遭到高频率的持续偷池剥削。',
-        actionableTip: '面对 1/2 底池下注至少应防守约 67% 的到达范围，保留带后门听牌和顶对/中对继续跟注。',
+        title: 'Folding Too Often Against Bets',
+        evidence: `Fold-to-bet rate ${foldToBetPct}%`,
+        detail: 'Your defense frequency may be below the minimum defense frequency (MDF), allowing aggressive opponents to steal pots repeatedly.',
+        actionableTip: 'Against a half-pot bet, defend roughly 67% of the range that reaches the spot. Continue with backdoor draws, top pairs, and middle pairs.',
       });
     } else if (foldToBetPct <= 24 && s.foldToBetOpps >= 6 && (wsdPct ?? 50) < 50) {
       weaknesses.push({
         id: 'weak-underfold',
-        title: '面对重注防守过宽，容易支付大额价值',
-        evidence: `面对下注弃牌率仅 ${foldToBetPct}%`,
-        detail: '过于执着抓诈唬，会让紧凶对手通过扩大价值下注尺度轻松收割。',
-        actionableTip: '记住底池赔率：面对 1 倍满池下注需要 33.3% 胜率才能跟注回本，垃圾踢脚果断止损。',
+        title: 'Calling Too Wide Against Big Bets',
+        evidence: `Fold-to-bet rate only ${foldToBetPct}%`,
+        detail: 'Trying too hard to catch bluffs can let tight-aggressive players extract value with larger bets.',
+        actionableTip: 'Remember your pot odds: calling a pot-sized bet requires 33.3% equity. Fold weak kickers when the price is not right.',
       });
     }
   }
@@ -1085,17 +1085,17 @@ export function buildPlayerPersonaReport(
     if (riverWinRate >= 55) {
       goodHabits.push({
         id: 'gh-river-read',
-        title: '河牌抓鸡冷静且命中率高',
-        evidence: `河牌跟注胜率 ${riverWinRate}%（${s.riverCallWins}/${s.riverCalls}）`,
-        detail: '在河牌高压决策下读牌清晰，能区分真实价值重注与错失听牌后的绝望诈唬。',
+        title: 'Strong River Bluff-Catching',
+        evidence: `River call win rate ${riverWinRate}% (${s.riverCallWins}/${s.riverCalls})`,
+        detail: 'You read high-pressure river spots well and distinguish value bets from missed-draw bluffs.',
       });
     } else if (riverWinRate <= 33) {
       badHabits.push({
         id: 'bh-river-payoff',
-        title: '河牌好奇跟注（Hero Call）亏损较多',
-        evidence: `河牌跟注胜率仅 ${riverWinRate}%（${s.riverCallWins}/${s.riverCalls}）`,
-        detail: '多数对手在河牌的真实诈唬比例低于理论值，频繁好奇看牌会造成显著的长期 BB 漏损。',
-        actionableTip: '河牌面对大额下注前先问自己：对手有哪些没成的听牌会这样打？若想不出足够诈唬组合就果断弃牌。',
+        title: 'Losing with Curious River Calls',
+        evidence: `River call win rate only ${riverWinRate}% (${s.riverCallWins}/${s.riverCalls})`,
+        detail: 'Many opponents bluff the river less often than theory suggests. Curious calls can create significant long-term losses in big blinds.',
+        actionableTip: 'Before calling a large river bet, ask which missed draws your opponent would play this way. Fold if you cannot find enough bluffs.',
       });
     }
   }
@@ -1105,17 +1105,17 @@ export function buildPlayerPersonaReport(
     if (bigWinRate >= 55) {
       strengths.push({
         id: 'str-bigpot',
-        title: '大底池执行稳定',
-        evidence: `20BB+ 大底池胜率 ${bigWinRate}%（${s.bigPotWins}/${s.bigPotHands}）`,
-        detail: '关键深底池中牌力选择扎实，情绪波动小，能稳稳把优势转化为筹码增量。',
+        title: 'Steady in Large Pots',
+        evidence: `Win rate in 20 BB+ pots: ${bigWinRate}% (${s.bigPotWins}/${s.bigPotHands})`,
+        detail: 'You make solid hand selections in deep, high-impact pots and convert advantages into chips without emotional swings.',
       });
     } else if (bigWinRate <= 33) {
       weaknesses.push({
         id: 'weak-bigpot',
-        title: '大底池控制偏弱，容易用中等牌打光',
-        evidence: `20BB+ 大底池胜率 ${bigWinRate}%（${s.bigPotWins}/${s.bigPotHands}）`,
-        detail: '常在单对牌力下将底池越做越大，深筹码底池应遵循「大牌打大池、中等牌打小池」原则。',
-        actionableTip: '单对牌力尽量控制在两条街以内价值下注，避免在湿润牌面用弱踢脚跟进超大底池。',
+        title: 'Losing Control of Large Pots',
+        evidence: `Win rate in 20 BB+ pots: ${bigWinRate}% (${s.bigPotWins}/${s.bigPotHands})`,
+        detail: 'You may be building large pots with one-pair hands. In deep pots, play big hands in big pots and medium hands in small pots.',
+        actionableTip: 'Limit value betting with one pair to about two streets. Avoid calling huge bets on wet boards with a weak kicker.',
       });
     }
   }

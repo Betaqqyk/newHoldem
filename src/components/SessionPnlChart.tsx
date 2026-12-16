@@ -119,14 +119,14 @@ export function SessionPnlChart({
       {/* Header + Dynamic Point Readout */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0 flex flex-wrap items-baseline gap-2.5">
-          <h3 className="text-xs font-semibold text-[#EAE6DC]">本场盈亏走势</h3>
+          <h3 className="text-xs font-semibold text-[#EAE6DC]">Session P/L</h3>
           {activePoint && (
             <div
               data-testid="pnl-chart-readout"
               className="flex flex-wrap items-baseline gap-2 text-[11px] text-[#9AA5A0]"
             >
               <span className="font-mono-num text-[#D4A853]">
-                第 {activePoint.handNumber} 局
+                Hand {activePoint.handNumber}
               </span>
               {activePoint.canonicalHand && (
                 <>
@@ -146,11 +146,11 @@ export function SessionPnlChart({
                       : 'text-[#C6D0CB]'
                 }`}
               >
-                单手 {formatSigned(unit === 'chips' ? activePoint.netChips : activePoint.netBB, unit)}
+                This hand {formatSigned(unit === 'chips' ? activePoint.netChips : activePoint.netBB, unit)}
               </span>
               <span aria-hidden="true" className="text-white/20">·</span>
               <span className="font-mono-num text-[#C6D0CB]">
-                累计{' '}
+                Cumulative{' '}
                 {formatSigned(
                   unit === 'chips' ? activePoint.cumulativeChips : activePoint.cumulativeBB,
                   unit
@@ -172,7 +172,7 @@ export function SessionPnlChart({
                 : 'border-transparent text-[#8B9590] hover:text-white'
             }`}
           >
-            筹码
+            Chips
           </button>
           <button
             type="button"
@@ -195,7 +195,7 @@ export function SessionPnlChart({
           viewBox={`0 0 ${CHART_W} ${CHART_H}`}
           className="h-[158px] w-full select-none"
           role="img"
-          aria-label="本场累计筹码盈亏走势折线图"
+          aria-label="Session cumulative chip profit and loss line chart"
         >
           <defs>
             <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
@@ -315,7 +315,7 @@ export function SessionPnlChart({
                 data-testid={`pnl-point-hand-${pt.handNumber}`}
                 role="button"
                 tabIndex={0}
-                aria-label={`查看第 ${pt.handNumber} 局复盘`}
+                aria-label={`View review for hand ${pt.handNumber}`}
                 className="cursor-pointer focus:outline-none"
                 onMouseEnter={() => setHoveredHand(pt.handNumber)}
                 onMouseLeave={() => setHoveredHand(null)}
@@ -413,18 +413,18 @@ export function SessionPnlChart({
 
       {/* Quiet Footer Hint */}
       <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#7D8782]">
-        <span>点击节点可跳转至对应手牌的逐街记录</span>
+        <span>Select a point to view the hand’s street-by-street history</span>
         <div className="flex items-center gap-3">
           {hasBookmarked && (
             <span className="inline-flex items-center gap-1.5 text-[#E8CF96]">
               <span className="h-2 w-2 rounded-full border border-[#D4A853]" aria-hidden="true" />
-              已标记
+              Bookmarked
             </span>
           )}
           {hasMistakes && (
             <span className="inline-flex items-center gap-1.5 text-[#E07A7A]">
               <span className="h-1.5 w-1.5 rounded-full bg-[#E07A7A]" aria-hidden="true" />
-              含失误
+              Mistake
             </span>
           )}
         </div>

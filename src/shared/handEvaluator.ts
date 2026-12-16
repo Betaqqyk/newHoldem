@@ -1,16 +1,16 @@
 import type { Card, HandCategory, HandEvaluation, Rank } from './types';
 
 export const HAND_CATEGORY_NAMES: Record<HandCategory, string> = {
-  0: '高牌',
-  1: '一对',
-  2: '两对',
-  3: '三条',
-  4: '顺子',
-  5: '同花',
-  6: '葫芦',
-  7: '四条',
-  8: '同花顺',
-  9: '皇家同花顺',
+  0: 'High Card',
+  1: 'One Pair',
+  2: 'Two Pair',
+  3: 'Three of a Kind',
+  4: 'Straight',
+  5: 'Flush',
+  6: 'Full House',
+  7: 'Four of a Kind',
+  8: 'Straight Flush',
+  9: 'Royal Flush',
 };
 
 const RANK_LABELS: Record<Rank, string> = {
@@ -190,14 +190,14 @@ export function evaluateBestHand(cards: Card[]): HandEvaluation {
     if (sorted.length === 2 && sorted[0].rank === sorted[1].rank) {
       return {
         category: 1,
-        categoryName: `一对 ${formatRank(sorted[0].rank)}`,
+        categoryName: `One Pair, ${formatRank(sorted[0].rank)}`,
         score: encodeScore(1, [sorted[0].rank]),
         bestCards: sorted,
       };
     }
     return {
       category: 0,
-      categoryName: sorted.length > 0 ? `高牌 ${formatRank(sorted[0].rank)}` : '高牌',
+      categoryName: sorted.length > 0 ? `High Card, ${formatRank(sorted[0].rank)}` : 'High Card',
       score: encodeScore(0, sorted.map((c) => c.rank)),
       bestCards: sorted,
     };

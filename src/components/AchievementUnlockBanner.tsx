@@ -165,7 +165,7 @@ export function AchievementUnlockBanner({
         {/* Clean Unboxed Copy */}
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5 text-[11px] font-medium">
-            <span className={accent.label}>成就解锁</span>
+            <span className={accent.label}>Achievement Unlocked</span>
             <span aria-hidden="true" className="text-[#5B6661]">·</span>
             <span className="text-[#A8B3AE]">{ACHIEVEMENT_TIER_LABELS[def.tier]}</span>
             {achievementIds.length > 1 && (
@@ -193,13 +193,13 @@ export function AchievementUnlockBanner({
             onClick={onInspect}
             className="h-7 rounded border border-white/[0.14] bg-white/[0.04] px-2.5 text-[11px] font-medium text-[#EFE6D2] hover:border-[#D4A853]/60 hover:bg-[#D4A853]/12 transition-colors whitespace-nowrap cursor-pointer"
           >
-            查看
+            View
           </button>
           <button
             type="button"
             data-testid="achievement-toast-dismiss"
             onClick={onDismiss}
-            aria-label="关闭成就提示"
+            aria-label="Dismiss achievement notification"
             className="flex h-7 w-7 items-center justify-center rounded text-[#7F8A85] hover:bg-white/[0.06] hover:text-white transition-colors cursor-pointer"
           >
             <X className="h-3.5 w-3.5" aria-hidden="true" />

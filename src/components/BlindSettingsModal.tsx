@@ -224,7 +224,7 @@ export function BlindSettingsModal({
       bb <= sb ||
       bb > 10000
     ) {
-      setError('小盲需在 1–5000 之间，且大盲须大于小盲（上限 10000）');
+      setError('The small blind must be 1–5,000, and the big blind must be greater than the small blind (maximum 10,000).');
       return;
     }
     onSave({
@@ -247,7 +247,7 @@ export function BlindSettingsModal({
     });
     setBotSaving(false);
     if (!res.ok) {
-      setBotFeedback({ tone: 'err', text: res.error ?? '保存失败，请检查配置' });
+      setBotFeedback({ tone: 'err', text: res.error ?? 'Save failed. Check your configuration.' });
       return;
     }
     if (trimmedKey) setApiKeyDraft('');
@@ -255,9 +255,9 @@ export function BlindSettingsModal({
       tone: 'ok',
       text: res.status?.enabled
         ? testConnection
-          ? '连通成功，陪练已开启牌桌互动'
-          : '已启用陪练互动'
-        : '已关闭陪练互动',
+          ? 'Connection successful. AI players can now interact at the table.'
+          : 'AI chat enabled'
+        : 'AI chat disabled',
     });
   };
 
@@ -271,19 +271,19 @@ export function BlindSettingsModal({
     });
     setBotSaving(false);
     if (!res.ok) {
-      setBotFeedback({ tone: 'err', text: res.error ?? '清除失败' });
+      setBotFeedback({ tone: 'err', text: res.error ?? 'Could not clear the key.' });
       return;
     }
     setApiKeyDraft('');
     setBotEnabledDraft(false);
-    setBotFeedback({ tone: 'ok', text: '已清除本桌密钥并关闭陪练互动' });
+    setBotFeedback({ tone: 'ok', text: 'Table key cleared and AI chat disabled.' });
   };
 
   return (
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="牌桌设置"
+      aria-label="Table settings"
       data-testid="blind-settings-modal"
       className="pointer-events-auto fixed inset-0 z-50 flex items-center justify-center bg-black/78 p-4 backdrop-blur-[3px]"
       onClick={onClose}
@@ -296,13 +296,13 @@ export function BlindSettingsModal({
         <div className="flex items-center justify-between px-6 pt-5 pb-3">
           <div>
             <h2 className="font-display text-lg font-medium tracking-wide text-[#F4EFE4]">
-              牌桌设置
+              Table Settings
             </h2>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="关闭牌桌设置"
+            aria-label="Close table settings"
             className="flex h-8 w-8 items-center justify-center rounded-full text-[#8B9691] hover:bg-white/[0.07] hover:text-white transition-colors"
           >
             <X className="h-4 w-4" aria-hidden="true" />
@@ -321,7 +321,7 @@ export function BlindSettingsModal({
                 : 'text-[#87928C] hover:text-[#D5DDD8]'
             }`}
           >
-            盲注与盲位
+            Blinds and Positions
             {activeTab === 'blinds' && (
               <span className="absolute inset-x-0 bottom-0 h-[2px] bg-[#D4A853]" />
             )}
@@ -337,7 +337,7 @@ export function BlindSettingsModal({
                 : 'text-[#87928C] hover:text-[#D5DDD8]'
             }`}
           >
-            陪练与声音
+            AI and Audio
             {activeTab === 'companion' && (
               <span className="absolute inset-x-0 bottom-0 h-[2px] bg-[#D4A853]" />
             )}
@@ -350,14 +350,14 @@ export function BlindSettingsModal({
             <section className="space-y-3">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-medium text-[#D6DDD9]">
-                  盲注额度（SB / BB）
+                  Blind Amounts (SB / BB)
                 </span>
                 <span className="text-[11px] text-[#7D8882]">
                   {!isHost
-                    ? '仅房主可修改盲注'
+                    ? 'Only the host can change blinds'
                     : isBetweenHands
-                      ? '保存后立即生效'
-                      : '保存后将于下一局生效'}
+                      ? 'Takes effect immediately after saving'
+                      : 'Takes effect next hand'}
                 </span>
               </div>
 
@@ -393,7 +393,7 @@ export function BlindSettingsModal({
                     htmlFor="blind-sb-input"
                     className="mb-1 block text-[11px] text-[#8E9994]"
                   >
-                    小盲 (SB)
+                    Small Blind (SB)
                   </label>
                   <input
                     id="blind-sb-input"
@@ -415,7 +415,7 @@ export function BlindSettingsModal({
                     htmlFor="blind-bb-input"
                     className="mb-1 block text-[11px] text-[#8E9994]"
                   >
-                    大盲 (BB)
+                    Big Blind (BB)
                   </label>
                   <input
                     id="blind-bb-input"
@@ -438,7 +438,7 @@ export function BlindSettingsModal({
             <section className="space-y-2.5">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-medium text-[#D6DDD9]">
-                  下局盲位安排
+                  Next Hand Positions
                 </span>
                 {isHost && (
                   <button
@@ -451,14 +451,14 @@ export function BlindSettingsModal({
                         : 'text-[#8E9994] hover:text-white underline underline-offset-2'
                     }`}
                   >
-                    {manualTarget === null ? '自动顺时针轮转' : '恢复自动轮转'}
+                    {manualTarget === null ? 'Automatic clockwise rotation' : 'Resume automatic rotation'}
                   </button>
                 )}
               </div>
 
               {eligibleCount < 2 ? (
                 <div className="rounded-md border border-white/[0.07] bg-[#080A0C] px-3.5 py-3 text-xs text-[#84908A]">
-                  入座 2 名以上有筹码玩家后可预览或指定下局庄位与大小盲位。
+                  With at least 2 seated players who have chips, preview or assign the dealer and blind positions for the next hand.
                 </div>
               ) : (
                 <div className="max-h-48 space-y-1.5 overflow-y-auto pr-0.5">
@@ -492,7 +492,7 @@ export function BlindSettingsModal({
                             </span>
                             {isPreviewD && (
                               <span className="font-mono-num text-[10px] font-semibold text-[#E8CF96]">
-                                庄 D
+                                BTN D
                               </span>
                             )}
                             {isPreviewSb && (
@@ -524,7 +524,7 @@ export function BlindSettingsModal({
                                   : 'border-white/[0.09] bg-[#111517] text-[#98A49F] hover:text-white'
                               }`}
                             >
-                              小盲
+                              SB
                             </button>
                             <button
                               type="button"
@@ -537,7 +537,7 @@ export function BlindSettingsModal({
                                   : 'border-white/[0.09] bg-[#111517] text-[#98A49F] hover:text-white'
                               }`}
                             >
-                              大盲
+                              BB
                             </button>
                             <button
                               type="button"
@@ -550,7 +550,7 @@ export function BlindSettingsModal({
                                   : 'border-white/[0.09] bg-[#111517] text-[#98A49F] hover:text-white'
                               }`}
                             >
-                              庄
+                              BTN
                             </button>
                           </div>
                         )}
@@ -571,7 +571,7 @@ export function BlindSettingsModal({
                 onClick={onClose}
                 className="h-9 px-3 text-xs text-[#9AA5A0] hover:text-white transition-colors"
               >
-                {isHost ? '取消' : '关闭'}
+                {isHost ? 'Cancel' : 'Close'}
               </button>
               {isHost && (
                 <button
@@ -579,7 +579,7 @@ export function BlindSettingsModal({
                   data-testid="save-blind-settings-btn"
                   className="h-9 rounded-md bg-[#D4A853] px-4 text-xs font-semibold text-[#0F1210] hover:bg-[#E1B968] transition-colors"
                 >
-                  保存盲注
+                  Save Blinds
                 </button>
               )}
             </div>
@@ -593,9 +593,9 @@ export function BlindSettingsModal({
             {onToggleBotAutoReveal && (
               <section className="space-y-2.5">
                 <div className="flex items-baseline justify-between gap-2">
-                  <div className="text-xs font-medium text-[#D6DDD9]">AI 陪练规则</div>
+                  <div className="text-xs font-medium text-[#D6DDD9]">AI Player Rules</div>
                   <span className="text-[11px] text-[#727E78]">
-                    {isHost ? '本桌全局生效' : '仅房主可修改'}
+                    {isHost ? 'Applies to the entire table' : 'Only the host can change this'}
                   </span>
                 </div>
                 <div className="rounded-lg border border-white/[0.07] bg-[#080A0C]">
@@ -609,9 +609,9 @@ export function BlindSettingsModal({
                     className="flex w-full items-center justify-between gap-3 px-3.5 py-2.5 text-left text-xs text-[#DCE2DF] hover:bg-white/[0.02] transition-colors disabled:opacity-55 disabled:cursor-not-allowed cursor-pointer"
                   >
                     <div>
-                      <div>一局结束后 AI 陪练自动亮牌</div>
+                      <div>Automatically reveal AI hole cards after each hand</div>
                       <div className="mt-0.5 text-[11px] text-[#727E78]">
-                        开启后每手牌结束时，本手所有 AI 陪练自动展示底牌（含弃牌与偷池），方便复盘
+                        When enabled, all AI hole cards are shown at the end of each hand, including folded hands and successful bluffs, for review.
                       </div>
                     </div>
                     <span
@@ -637,7 +637,7 @@ export function BlindSettingsModal({
 
             {/* Audio controls */}
             <section className="space-y-2.5">
-              <div className="text-xs font-medium text-[#D6DDD9]">氛围与音效</div>
+              <div className="text-xs font-medium text-[#D6DDD9]">Ambience and Sound</div>
               <div className="divide-y divide-white/[0.06] rounded-lg border border-white/[0.07] bg-[#080A0C]">
                 {onToggleBgm && (
                   <button
@@ -649,9 +649,9 @@ export function BlindSettingsModal({
                     className="flex w-full items-center justify-between px-3.5 py-2.5 text-left text-xs text-[#DCE2DF] hover:bg-white/[0.02] transition-colors"
                   >
                     <div>
-                      <div>爵士酒吧背景乐</div>
+                      <div>Jazz Lounge Music</div>
                       <div className="mt-0.5 text-[11px] text-[#727E78]">
-                        低频暖调钢琴与贝斯循环
+                        Warm piano and bass loop
                       </div>
                     </div>
                     <span
@@ -683,9 +683,9 @@ export function BlindSettingsModal({
                     className="flex w-full items-center justify-between px-3.5 py-2.5 text-left text-xs text-[#DCE2DF] hover:bg-white/[0.02] transition-colors"
                   >
                     <div>
-                      <div>发牌与筹码音效</div>
+                      <div>Cards and Chips</div>
                       <div className="mt-0.5 text-[11px] text-[#727E78]">
-                        纸牌滑动、筹码落池与提醒声
+                        Card dealing, chips in the pot, and notification sounds
                       </div>
                     </div>
                     <span
@@ -717,14 +717,14 @@ export function BlindSettingsModal({
               >
                 <div className="flex items-baseline justify-between gap-2">
                   <div className="text-xs font-medium text-[#D6DDD9]">
-                    陪练牌桌互动（可选 · DeepSeek）
+                    AI Table Chat (Optional · DeepSeek)
                   </div>
                   <span className="text-[11px] text-[#727E78]">
                     {botChatStatus.source === 'room'
-                      ? '本桌已配置密钥'
+                      ? 'A key is configured for this table'
                       : botChatStatus.source === 'server'
-                        ? '使用服务端默认密钥'
-                        : '仅存于本桌内存'}
+                        ? 'Using the server default key'
+                        : 'Stored in this table’s memory only'}
                   </span>
                 </div>
 
@@ -737,9 +737,9 @@ export function BlindSettingsModal({
                   className="flex w-full items-center justify-between gap-2 rounded-lg border border-white/[0.07] bg-[#080A0C] px-3.5 py-2.5 text-left text-xs text-[#DCE2DF] hover:border-white/[0.14] transition-colors"
                 >
                   <div>
-                    <div>允许陪练参与闲聊与发表情</div>
+                    <div>Allow AI players to chat and send reactions</div>
                     <div className="mt-0.5 text-[11px] text-[#727E78]">
-                      不填写密钥不影响正常牌局与陪练对弈
+                      A key is optional and does not affect gameplay or AI opponents.
                     </div>
                   </div>
                   <span
@@ -765,7 +765,7 @@ export function BlindSettingsModal({
                     htmlFor="deepseek-apikey-input"
                     className="block text-[11px] text-[#8E9994]"
                   >
-                    DeepSeek API Key（可选）
+                    DeepSeek API Key (Optional)
                   </label>
                   <input
                     id="deepseek-apikey-input"
@@ -776,8 +776,8 @@ export function BlindSettingsModal({
                     onChange={(e) => setApiKeyDraft(e.target.value)}
                     placeholder={
                       botChatStatus.configured
-                        ? '留空则沿用当前已配置密钥…'
-                        : 'sk-...（离桌或删房自动清空）'
+                        ? 'Leave blank to keep the current key…'
+                        : 'sk-... (cleared when you leave or delete the room)'
                     }
                     className="h-9 w-full rounded-md border border-white/[0.1] bg-[#07090A] px-3 font-mono-num text-xs text-[#F3F1EC] placeholder:text-[#5B6560] focus:border-[#D4A853]/65 focus:outline-none"
                   />
@@ -802,11 +802,11 @@ export function BlindSettingsModal({
                       onClick={() => void handleClearBotKey()}
                       className="text-xs text-[#B59292] hover:text-[#FCA5A5] disabled:opacity-45 transition-colors"
                     >
-                      清除密钥
+                      Clear Key
                     </button>
                   ) : (
                     <span className="text-[11px] text-[#66716C]">
-                      不会持久化至磁盘
+                      Never saved to disk
                     </span>
                   )}
 
@@ -817,7 +817,7 @@ export function BlindSettingsModal({
                       onClick={() => void handleSaveBotChat(true)}
                       className="h-8 rounded-md border border-white/[0.12] px-3 text-xs text-[#D6DDD9] hover:border-[#D4A853]/45 hover:text-white disabled:opacity-40 transition-colors"
                     >
-                      测试连通
+                      Test Connection
                     </button>
                     <button
                       type="button"
@@ -826,7 +826,7 @@ export function BlindSettingsModal({
                       onClick={() => void handleSaveBotChat(false)}
                       className="h-8 rounded-md bg-[#D4A853] px-3.5 text-xs font-semibold text-[#0F1210] hover:bg-[#E1B968] disabled:opacity-45 transition-colors"
                     >
-                      {botSaving ? '保存中…' : '保存'}
+                      {botSaving ? 'Saving…' : 'Save'}
                     </button>
                   </div>
                 </div>

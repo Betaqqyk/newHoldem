@@ -13,13 +13,13 @@ export interface AvatarPresetOption {
 }
 
 export const AVATAR_PRESETS: AvatarPresetOption[] = [
-  { id: 'default', label: '默认姓名' },
-  { id: 'spade', label: '黑桃' },
-  { id: 'fox', label: '赤狐' },
-  { id: 'owl', label: '夜枭' },
-  { id: 'lion', label: '雄狮' },
-  { id: 'crown', label: '皇冠' },
-  { id: 'phoenix', label: '火凤' },
+  { id: 'default', label: 'Default Name' },
+  { id: 'spade', label: 'Spade' },
+  { id: 'fox', label: 'Red Fox' },
+  { id: 'owl', label: 'Night Owl' },
+  { id: 'lion', label: 'Lion' },
+  { id: 'crown', label: 'Crown' },
+  { id: 'phoenix', label: 'Phoenix' },
 ];
 
 export const MAX_CUSTOM_AVATAR_BYTES = 48_000;

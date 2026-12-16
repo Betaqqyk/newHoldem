@@ -266,8 +266,8 @@ export function PokerTable({
           fx: {
             id: `${p.id}_allin_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
             kind: 'allin',
-            title: 'ALL-IN 全下',
-            subtitle: wager ? `全押 ${wager.toLocaleString()}` : '全押决胜',
+            title: 'ALL-IN',
+            subtitle: wager ? `Shoved ${wager.toLocaleString()}` : 'All-in showdown',
             amount: wager,
           },
         });
@@ -382,7 +382,7 @@ export function PokerTable({
           .slice(2, 6)}`,
         kind: 'pot_win',
         title: `+${w.amount.toLocaleString()}`,
-        subtitle: w.handName ? `赢取底池 · ${w.handName}` : '赢取底池',
+        subtitle: w.handName ? `Pot won · ${w.handName}` : 'Pot won',
         amount: w.amount,
         handName: w.handName,
       },
@@ -687,7 +687,7 @@ export function PokerTable({
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2000);
     } else {
-      window.prompt(`复制邀请链接发送给好友（房号 ${table.roomId}）：`, url);
+      window.prompt(`Copy this invite link to share with friends (room ${table.roomId}):`, url);
     }
   };
 
@@ -698,24 +698,24 @@ export function PokerTable({
 
   const statusText = useMemo(() => {
     if (table.allInRunout) {
-      return '全员全下 · 正在自动逐街翻牌决胜…';
+      return 'Everyone is all-in · Dealing the remaining streets…';
     }
     if (table.phase === 'waiting') {
       return table.players.length < 2
-        ? '当前需 2 人以上即可开局，可复制邀请或添加陪练'
-        : `牌桌已就绪（${table.players.length} 人），点击「开始发牌」`;
+        ? 'At least 2 players are needed to start. Share an invite or add AI players.'
+        : `Table ready (${table.players.length} players). Select “Deal” to begin.`;
     }
     if (table.phase === 'showdown') {
       if (table.winners.length > 0) {
         const names = table.winners.map((w) => `${w.playerName} (+${w.amount})`).join('、');
-        return `本局结束：${names}`;
+        return `Hand over: ${names}`;
       }
-      return '本局结算完成';
+      return 'Hand complete';
     }
     if (activeTurnPlayer) {
-      return `等待 ${activeTurnPlayer.name} 行动…`;
+      return `Waiting for ${activeTurnPlayer.name} to act…`;
     }
-    return '发牌中…';
+    return 'Dealing…';
   }, [table.allInRunout, table.phase, table.players.length, table.winners, activeTurnPlayer]);
 
   return (
@@ -727,11 +727,11 @@ export function PokerTable({
             type="button"
             data-testid="leave-table-btn"
             onClick={handleRequestLeave}
-            aria-label="退出房间"
+            aria-label="Leave room"
             className="touch-manipulation flex h-8 items-center gap-1.5 px-1.5 text-xs text-[#9BA6A1] hover:text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
-            <span className="hidden sm:inline">离桌</span>
+            <span className="hidden sm:inline">Leave</span>
           </button>
 
           <span aria-hidden="true" className="h-3.5 w-px bg-white/[0.09] hidden sm:inline-block" />
@@ -745,10 +745,10 @@ export function PokerTable({
               type="button"
               data-testid="open-blind-settings-btn"
               onClick={() => setBlindModalOpen(true)}
-              title="查看或调整牌桌盲注与设置"
+              title="View or adjust table blinds and settings"
               className="touch-manipulation inline-flex items-center gap-1 font-mono-num text-[11px] sm:text-xs text-[#CBD3CF] hover:text-[#F0DFB3] transition-colors whitespace-nowrap shrink-0"
             >
-              <span className="hidden sm:inline text-[#7D8883]">盲注</span>
+              <span className="hidden sm:inline text-[#7D8883]">Blinds</span>
               <span>
                 {table.smallBlind}/{table.bigBlind}
               </span>
@@ -765,17 +765,17 @@ export function PokerTable({
                 table.turnTimeoutSec === 0 ? 'text-[#8CC9AA]' : 'text-[#7D8883]'
               }`}
             >
-              {table.turnTimeoutSec === 0 ? '不限时' : `${table.turnTimeoutSec}s`}
+              {table.turnTimeoutSec === 0 ? 'No limit' : `${table.turnTimeoutSec}s`}
             </span>
             {!allowRebuy && (
               <>
                 <span aria-hidden="true" className="text-white/15 hidden sm:inline">·</span>
                 <span
                   data-testid="table-no-rebuy-badge"
-                  title="本牌桌已禁止玩家补充筹码（淘汰制）"
+                  title="Rebuys are disabled at this table (elimination format)"
                   className="rounded border border-[#F59E0B]/35 bg-[#F59E0B]/10 px-1.5 py-0.5 text-[10px] font-semibold text-[#FBBF24] whitespace-nowrap"
                 >
-                  禁补码
+                  No Rebuys
                 </span>
               </>
             )}
@@ -783,7 +783,7 @@ export function PokerTable({
               <>
                 <span aria-hidden="true" className="text-white/15 hidden md:inline">·</span>
                 <span className="font-mono-num text-xs text-[#7D8883] whitespace-nowrap hidden md:inline">
-                  第 {table.handNumber} 局
+                  Hand {table.handNumber}
                 </span>
               </>
             )}
@@ -792,18 +792,18 @@ export function PokerTable({
           <button
             type="button"
             onClick={handleCopyInvite}
-            aria-label="复制邀请链接"
+            aria-label="Copy invite link"
             className="touch-manipulation flex h-7 items-center gap-1 px-1.5 text-xs text-[#939E99] hover:text-white transition-colors whitespace-nowrap shrink-0"
           >
             {copied ? (
               <>
                 <Check className="h-3.5 w-3.5 text-[#34D399]" aria-hidden="true" />
-                <span className="text-[#34D399] hidden sm:inline">已复制</span>
+                <span className="text-[#34D399] hidden sm:inline">Copied</span>
               </>
             ) : (
               <>
                 <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                <span className="hidden sm:inline">邀请</span>
+                <span className="hidden sm:inline">Invite</span>
               </>
             )}
           </button>
@@ -814,16 +814,16 @@ export function PokerTable({
         </div>
 
         {/* Clean Unboxed Right Controls */}
-        <nav aria-label="牌桌工具" className="flex items-center gap-1 sm:gap-3 shrink-0">
+        <nav aria-label="Table tools" className="flex items-center gap-1 sm:gap-3 shrink-0">
           {isDesktop && (
             <button
               type="button"
               data-testid="camera-toggle-btn"
               onClick={onToggleCameraPreset}
-              aria-label={cameraPreset === 'classic' ? '切换俯瞰视角' : '切换经典视角'}
+              aria-label={cameraPreset === 'classic' ? 'Switch to overhead view' : 'Switch to classic view'}
               className="touch-manipulation h-8 px-2 text-xs text-[#B5C0BA] hover:text-white transition-colors whitespace-nowrap"
             >
-              {cameraPreset === 'classic' ? '俯瞰视角' : '经典视角'}
+              {cameraPreset === 'classic' ? 'Overhead View' : 'Classic View'}
             </button>
           )}
 
@@ -836,10 +836,10 @@ export function PokerTable({
                 setHandReviewMode('browse');
                 setHandReviewOpen(true);
               }}
-              aria-label="打开本场复盘"
+              aria-label="Open hand review"
               className="touch-manipulation h-8 px-2 text-xs text-[#E4CB96] hover:text-[#F5E4B8] transition-colors whitespace-nowrap cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
             >
-              复盘
+              Review
               <span className="ml-1 font-mono-num text-[11px] text-[#9A9388]">
                 {completedHeroHands}
               </span>
@@ -857,7 +857,7 @@ export function PokerTable({
               }
               setAnalyticsOpen((prev) => !prev);
             }}
-            aria-label={analyticsOpen ? '收起牌局数据' : '打开牌局数据与局内排行'}
+            aria-label={analyticsOpen ? 'Close hand stats' : 'Open hand stats and standings'}
             aria-expanded={analyticsOpen}
             data-testid="toggle-analytics-btn"
             className={`touch-manipulation h-8 px-2 text-xs transition-colors whitespace-nowrap ${
@@ -866,18 +866,18 @@ export function PokerTable({
                 : 'text-[#B5C0BA] hover:text-white'
             }`}
           >
-            数据
+            Stats
           </button>
 
           <button
             type="button"
             data-testid="open-table-settings-btn"
             onClick={() => setBlindModalOpen(true)}
-            aria-label="打开牌桌设置"
+            aria-label="Open table settings"
             className="touch-manipulation flex h-8 items-center gap-1 px-2 text-xs text-[#B5C0BA] hover:text-[#F0DFB3] transition-colors whitespace-nowrap"
           >
             <SlidersHorizontal className="h-3.5 w-3.5 text-[#C8A153]" aria-hidden="true" />
-            <span className="hidden sm:inline">设置</span>
+            <span className="hidden sm:inline">Settings</span>
           </button>
 
           <button
@@ -885,8 +885,8 @@ export function PokerTable({
             data-testid="toggle-bgm-btn"
             onClick={onToggleBgm}
             aria-pressed={bgmEnabled && !muted}
-            aria-label={bgmEnabled && !muted ? '关闭爵士背景乐' : '开启爵士背景乐'}
-            title={bgmEnabled && !muted ? '关闭爵士背景乐' : '开启爵士背景乐'}
+            aria-label={bgmEnabled && !muted ? 'Turn off jazz music' : 'Turn on jazz music'}
+            title={bgmEnabled && !muted ? 'Turn off jazz music' : 'Turn on jazz music'}
             className={`touch-manipulation relative flex h-8 w-8 items-center justify-center rounded-full transition-colors cursor-pointer ${
               bgmEnabled && !muted
                 ? 'text-[#E8CF96] hover:bg-white/[0.06] hover:text-[#F6E2B3]'
@@ -907,8 +907,8 @@ export function PokerTable({
             data-testid="toggle-mute-btn"
             onClick={onToggleMute}
             aria-pressed={!muted}
-            aria-label={muted ? '开启声音' : '静音'}
-            title={muted ? '开启声音' : '静音'}
+            aria-label={muted ? 'Turn sound on' : 'Mute'}
+            title={muted ? 'Turn sound on' : 'Mute'}
             className="touch-manipulation flex h-8 w-8 items-center justify-center rounded-full text-[#A7B2AC] hover:bg-white/[0.06] hover:text-white transition-colors cursor-pointer"
           >
             {muted ? <VolumeX className="h-3.5 w-3.5" /> : <Volume2 className="h-3.5 w-3.5" />}
@@ -925,13 +925,13 @@ export function PokerTable({
             return (
               <section
                 data-testid="hand-overview-panel"
-                aria-label="本局状态"
+                aria-label="Hand status"
                 className="pointer-events-auto relative z-30 inline-flex items-center gap-3 sm:gap-4 rounded-full border border-white/[0.08] bg-[#0A0C0E]/82 backdrop-blur-md px-4 py-1 text-xs shadow-[0_6px_20px_rgba(0,0,0,0.45)]"
               >
                 {overview.isActiveHand && overview.currentStreetBets > 0 ? (
                   <div className="flex items-baseline gap-2 sm:gap-2.5">
                     <div className="flex items-baseline gap-1">
-                      <span className="text-[11px] text-[#7E8984]">上街底池</span>
+                      <span className="text-[11px] text-[#7E8984]">Previous Street</span>
                       <span
                         data-testid="previous-street-pot"
                         className="font-mono-num text-xs sm:text-sm font-semibold text-[#C8D3CD]"
@@ -941,7 +941,7 @@ export function PokerTable({
                     </div>
                     <span aria-hidden="true" className="text-white/15">·</span>
                     <div className="flex items-baseline gap-1">
-                      <span className="text-[11px] text-[#85908B]">总底池</span>
+                      <span className="text-[11px] text-[#85908B]">Total Pot</span>
                       <span
                         data-testid="pot-amount"
                         className="font-mono-num text-sm font-bold text-[#ECCF8E]"
@@ -953,12 +953,12 @@ export function PokerTable({
                       data-testid="current-street-bets"
                       className="hidden sm:inline font-mono-num text-[11px] text-[#8CC9AA]"
                     >
-                      (本街 +{overview.currentStreetBets.toLocaleString()})
+                      (This street +{overview.currentStreetBets.toLocaleString()})
                     </span>
                   </div>
                 ) : (
                   <div className="flex items-baseline gap-1.5">
-                    <span className="text-[11px] text-[#85908B]">底池</span>
+                    <span className="text-[11px] text-[#85908B]">Pot</span>
                     <span
                       data-testid="pot-amount"
                       className="font-mono-num text-sm font-bold text-[#ECCF8E]"
@@ -974,7 +974,7 @@ export function PokerTable({
                   data-testid="current-phase-label"
                   className="text-xs font-medium text-[#E5E2D9] whitespace-nowrap"
                 >
-                  {table.allInRunout ? '全下翻牌' : overview.phaseLabel}
+                  {table.allInRunout ? 'All-in Runout' : overview.phaseLabel}
                 </div>
 
                 <span aria-hidden="true" className="h-3 w-px bg-white/[0.1]" />
@@ -984,8 +984,8 @@ export function PokerTable({
                   className="font-mono-num text-xs text-[#A5AFA9] whitespace-nowrap"
                 >
                   {overview.remainingPlayers < overview.totalPlayers
-                    ? `${overview.remainingPlayers}/${overview.totalPlayers} 人`
-                    : `${overview.remainingPlayers} 人`}
+                    ? `${overview.remainingPlayers}/${overview.totalPlayers} players`
+                    : `${overview.remainingPlayers} players`}
                 </div>
 
                 {table.handNumber > 0 && (
@@ -997,8 +997,8 @@ export function PokerTable({
                       aria-pressed={isCurrentHandBookmarked}
                       title={
                         isCurrentHandBookmarked
-                          ? '取消标记本手（整场复盘时优先展示）'
-                          : '标记本手，打完后置顶复盘'
+                          ? 'Unmark this hand (it will no longer be prioritized in session review)'
+                          : 'Bookmark this hand for review after it ends'
                       }
                       onClick={() => handleToggleBookmarkHand(table.handNumber)}
                       className={`touch-manipulation inline-flex items-center gap-1 text-[11px] transition-colors whitespace-nowrap cursor-pointer ${
@@ -1013,7 +1013,7 @@ export function PokerTable({
                         }`}
                         aria-hidden="true"
                       />
-                      <span>{isCurrentHandBookmarked ? '已标记' : '标记本手'}</span>
+                      <span>{isCurrentHandBookmarked ? 'Bookmarked' : 'Bookmark Hand'}</span>
                     </button>
                   </>
                 )}
@@ -1022,12 +1022,12 @@ export function PokerTable({
           })()}
 
           <section
-            aria-label="对手座位"
+            aria-label="Opponent seats"
             className="pointer-events-auto relative z-40 flex flex-wrap items-start justify-center gap-2 sm:gap-3"
           >
             {opponents.length === 0 ? (
               <div className="rounded border border-white/[0.08] bg-[#0B0D0E]/88 px-4 py-2 text-center text-xs text-[#9BA5A0]">
-                当前牌桌仅你 1 人 · 2 人以上即可开局，可复制邀请或添加陪练
+                You are the only player at the table. At least 2 players are needed to start. Share an invite or add AI players.
               </div>
             ) : (
               opponents.map((opp) => {
@@ -1070,7 +1070,7 @@ export function PokerTable({
           {!isDesktop && (
             <section
               data-testid="mobile-2d-board"
-              aria-label="移动端 2D 牌桌"
+              aria-label="Mobile 2D poker table"
               className="pointer-events-auto my-auto w-full rounded-2xl border border-[#D4A853]/35 bg-gradient-to-b from-[#134230] to-[#0A251B] px-3 py-3 shadow-[inset_0_0_24px_rgba(0,0,0,0.45)]"
             >
               <div className="flex items-center justify-between gap-2 border-b border-white/[0.08] pb-2.5 mb-3.5">
@@ -1078,22 +1078,22 @@ export function PokerTable({
                   <ChipStackVisual2D amount={Math.max(5, table.pot)} maxLayers={7} />
                   <div>
                     <div className="text-[11px] text-[#9BC4B2]">
-                      {table.allInRunout ? 'All-in 自动逐街发牌' : PHASE_LABELS[table.phase]}
+                      {table.allInRunout ? 'All-in runout' : PHASE_LABELS[table.phase]}
                     </div>
                     {(() => {
                       const mobileStats = getHandOverviewStats(table);
                       return (
                         <div className="font-mono-num text-sm font-bold text-[#F5E4B8]">
                           {mobileStats.isActiveHand && mobileStats.currentStreetBets > 0
-                            ? `上街 ${mobileStats.previousStreetPot.toLocaleString()} · 总池 ${mobileStats.pot.toLocaleString()}`
-                            : `底池 ${mobileStats.pot.toLocaleString()}`}
+                            ? `Previous street ${mobileStats.previousStreetPot.toLocaleString()} · Total pot ${mobileStats.pot.toLocaleString()}`
+                            : `Pot ${mobileStats.pot.toLocaleString()}`}
                         </div>
                       );
                     })()}
                   </div>
                 </div>
                 <div className="text-right font-mono-num text-[11px] text-[#9BC4B2]">
-                  <div>盲注 {table.smallBlind}/{table.bigBlind}</div>
+                  <div>Blinds {table.smallBlind}/{table.bigBlind}</div>
                   {(() => {
                     const activeSb =
                       table.phase === 'waiting'
@@ -1106,12 +1106,12 @@ export function PokerTable({
                     const sbName = table.players.find((p) => p.seatIndex === activeSb)?.name;
                     const bbName = table.players.find((p) => p.seatIndex === activeBb)?.name;
                     if (!sbName && !bbName) {
-                      return table.handNumber > 0 ? <div>第 {table.handNumber} 局</div> : null;
+                      return table.handNumber > 0 ? <div>Hand {table.handNumber}</div> : null;
                     }
                     return (
                       <div className="mt-0.5 flex items-center justify-end gap-1.5 text-[10px]">
-                        {sbName && <span className="text-[#9ED7E6]">小盲 {sbName}</span>}
-                        {bbName && <span className="text-[#F5DA9A]">大盲 {bbName}</span>}
+                        {sbName && <span className="text-[#9ED7E6]">SB {sbName}</span>}
+                        {bbName && <span className="text-[#F5DA9A]">BB {bbName}</span>}
                       </div>
                     );
                   })()}
@@ -1155,7 +1155,7 @@ export function PokerTable({
               className="pointer-events-auto flex items-center gap-2 rounded border border-[#D4A853]/45 bg-[#0C0E10]/94 px-4 py-1.5 text-xs sm:text-sm font-medium text-[#E8CF96] shadow-lg animate-chip-impact"
             >
               <span className="text-[#D4A853]" aria-hidden="true">◆</span>
-              <span>全员全下 · 正在逐街自动翻牌决胜</span>
+              <span>Everyone is all-in · Dealing the remaining streets</span>
             </div>
           )}
 
@@ -1185,7 +1185,7 @@ export function PokerTable({
                 <button
                   type="button"
                   data-testid="start-hand-btn"
-                  title="快捷键：N / Enter / 空格"
+                  title="Shortcut: N / Enter / Space"
                   disabled={isReconnecting}
                   onClick={onStartHand}
                   className="touch-manipulation flex h-11 sm:h-9 items-center gap-1.5 rounded bg-[#D4A853] px-4 text-xs sm:text-sm font-bold text-[#0F1210] hover:bg-[#E1B968] transition-colors whitespace-nowrap shrink-0 disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer"
@@ -1194,9 +1194,9 @@ export function PokerTable({
                   <span>
                     {table.phase === 'showdown'
                       ? nextHandSeconds !== null
-                        ? `立即下一局 (${nextHandSeconds}s)`
-                        : '下一局'
-                      : '开始发牌'}
+                        ? `Next Hand Now (${nextHandSeconds}s)`
+                        : 'Next Hand'
+                      : 'Deal'}
                   </span>
                   <span className="hidden sm:inline text-xs font-semibold opacity-70">[N]</span>
                 </button>
@@ -1205,8 +1205,8 @@ export function PokerTable({
                   data-testid="waiting-dealer-next-hand"
                   className="inline-flex h-9 items-center rounded border border-white/[0.1] bg-[#0B0E10]/88 px-3.5 text-xs text-[#9AA5A0] whitespace-nowrap"
                 >
-                  等待庄位「{nextHandStarter.starterPlayerName}」提前开局
-                  {nextHandSeconds !== null ? ` · ${nextHandSeconds}s 后自动发牌` : ''}
+                  Waiting for the button, {nextHandStarter.starterPlayerName}, to start early
+                  {nextHandSeconds !== null ? ` · Dealing automatically in ${nextHandSeconds}s` : ''}
                 </span>
               ) : null}
 
@@ -1219,7 +1219,7 @@ export function PokerTable({
                   className="touch-manipulation flex h-11 sm:h-9 items-center gap-1.5 rounded border border-[#D4A853]/50 bg-[#0D1012]/94 px-3.5 text-xs sm:text-sm font-semibold text-[#E8CF96] hover:bg-[#171C1F] transition-colors whitespace-nowrap shrink-0 disabled:opacity-45 disabled:cursor-not-allowed"
                 >
                   <Eye className="h-3.5 w-3.5 text-[#D4A853]" aria-hidden="true" />
-                  <span>亮牌</span>
+                  <span>Reveal</span>
                 </button>
               )}
 
@@ -1236,7 +1236,7 @@ export function PokerTable({
                   }`}
                 >
                   <span>
-                    自动开局: {table.autoNextHandEnabled ? '开' : '关'}
+                    Auto-start: {table.autoNextHandEnabled ? 'On' : 'Off'}
                   </span>
                 </button>
               )}
@@ -1250,7 +1250,7 @@ export function PokerTable({
                   className="touch-manipulation flex h-11 sm:h-9 items-center gap-1.5 rounded border border-white/[0.1] bg-[#0B0E10]/88 backdrop-blur-sm px-3.5 text-xs sm:text-sm font-medium text-[#D6DDD9] hover:bg-[#151A1D] hover:text-white transition-colors whitespace-nowrap shrink-0 disabled:opacity-45 disabled:cursor-not-allowed"
                 >
                   <UserPlus className="h-3.5 w-3.5 text-[#C8A153]" aria-hidden="true" />
-                  <span>添加陪练</span>
+                  <span>Add AI Players</span>
                 </button>
               )}
 
@@ -1275,10 +1275,10 @@ export function PokerTable({
                 >
                   <span>
                     {fillingBots
-                      ? '补入中…'
+                      ? 'Adding…'
                       : table.players.length < 6
-                        ? '补满6人'
-                        : '补满8人'}
+                        ? 'Fill to 6'
+                        : 'Fill to 8'}
                   </span>
                 </button>
               )}
@@ -1292,7 +1292,7 @@ export function PokerTable({
                   className="touch-manipulation flex h-11 sm:h-9 items-center gap-1.5 rounded border border-[#D4A853]/35 bg-[#0B0E10]/90 px-3.5 text-xs sm:text-sm font-medium text-[#E8CF96] hover:border-[#D4A853]/70 hover:bg-[#171510] transition-colors whitespace-nowrap shrink-0 disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer"
                 >
                   <RefreshCw className="h-3.5 w-3.5 text-[#D4A853]" aria-hidden="true" />
-                  <span>补满筹码 ({table.startingChips.toLocaleString()})</span>
+                  <span>Top Up ({table.startingChips.toLocaleString()})</span>
                 </button>
               )}
             </div>
@@ -1306,8 +1306,8 @@ export function PokerTable({
             >
               <span>
                 {allowRebuy
-                  ? '筹码不足无法参与本局，可补充筹码后在下局继续上桌'
-                  : '筹码已归零出局，本牌桌未开启补充筹码，可继续观战或复盘本场牌局'}
+                  ? 'You do not have enough chips to play this hand. Top up to rejoin next hand.'
+                  : 'You are out of chips and rebuys are disabled. You can keep watching or review this session.'}
               </span>
               <div className="flex items-center gap-2 shrink-0">
                 {allowRebuy && (
@@ -1319,7 +1319,7 @@ export function PokerTable({
                     className="touch-manipulation inline-flex h-8 items-center gap-1.5 rounded bg-[#D4A853] px-3.5 text-xs font-bold text-[#0F1210] hover:bg-[#E1B968] transition-colors whitespace-nowrap shrink-0 disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer"
                   >
                     <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>补充筹码 ({table.startingChips.toLocaleString()})</span>
+                    <span>Rebuy ({table.startingChips.toLocaleString()})</span>
                   </button>
                 )}
                 {hasCompletedHands && (
@@ -1333,7 +1333,7 @@ export function PokerTable({
                     }}
                     className="touch-manipulation inline-flex h-8 items-center rounded border border-white/[0.12] bg-transparent px-3.5 text-xs font-medium text-[#C8D0CC] hover:bg-white/[0.06] hover:text-white transition-colors whitespace-nowrap shrink-0 disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer"
                   >
-                    <span>结束并复盘</span>
+                    <span>End and Review</span>
                   </button>
                 )}
               </div>
@@ -1349,7 +1349,7 @@ export function PokerTable({
 
         {/* Bottom Zone: Local Player Seat + Action Dock */}
         <section
-          aria-label="我的手牌与操作区"
+          aria-label="My hole cards and actions"
           className="pointer-events-auto mx-auto flex w-full max-w-3xl flex-col gap-2"
         >
           {selfPlayer && (
@@ -1386,9 +1386,9 @@ export function PokerTable({
             bigBlind={table.bigBlind}
             myCurrentBet={selfPlayer?.currentBet ?? 0}
             handEvaluationName={table.myHandEvaluation?.categoryName ?? null}
-            statusMessage={isReconnecting ? '网络重连中，恢复后可继续操作…' : statusText}
+            statusMessage={isReconnecting ? 'Reconnecting. You can act when the connection is restored…' : statusText}
             disabled={isReconnecting}
-            disabledReason={isReconnecting ? '网络重连中，请稍候…' : undefined}
+            disabledReason={isReconnecting ? 'Reconnecting. Please wait…' : undefined}
             hotkeysDisabled={
               isReconnecting ||
               externalModalOpen ||
@@ -1442,7 +1442,7 @@ export function PokerTable({
         <div
           role="dialog"
           aria-modal="true"
-          aria-label="离开牌桌确认"
+          aria-label="Confirm leaving the table"
           data-testid="leave-session-prompt"
           className="pointer-events-auto fixed inset-0 z-50 flex items-center justify-center bg-black/72 backdrop-blur-sm p-4"
           onClick={() => setLeavePromptOpen(false)}
@@ -1454,11 +1454,11 @@ export function PokerTable({
             {/* Editorial Header */}
             <div className="flex items-center justify-between gap-3 border-b border-white/[0.08] px-5 py-3.5">
               <h2 className="font-display text-base font-bold tracking-tight text-[#F5F2EB]">
-                离开前，要复盘本场吗？
+                Would you like to review this session before leaving?
               </h2>
               <button
                 type="button"
-                aria-label="留在牌桌"
+                aria-label="Stay at the table"
                 onClick={() => setLeavePromptOpen(false)}
                 className="flex h-8 w-8 shrink-0 items-center justify-center rounded border border-white/[0.08] text-[#9AA5A0] hover:bg-white/[0.05] hover:text-white transition-colors cursor-pointer"
               >
@@ -1470,13 +1470,13 @@ export function PokerTable({
             <div className="px-5 py-4 space-y-3.5">
               <div className="grid grid-cols-3 divide-x divide-white/[0.08] border-y border-white/[0.08] py-2.5">
                 <div className="pr-2">
-                  <div className="text-[11px] text-[#7E8883]">本场手数</div>
+                  <div className="text-[11px] text-[#7E8883]">Hands Played</div>
                   <div className="font-mono-num mt-0.5 text-sm font-semibold text-[#F3F1EC]">
-                    {completedHeroHands} 手
+                    {completedHeroHands} hands
                   </div>
                 </div>
                 <div className="px-3">
-                  <div className="text-[11px] text-[#7E8883]">本场净盈亏</div>
+                  <div className="text-[11px] text-[#7E8883]">Session P/L</div>
                   <div
                     className={`font-mono-num mt-0.5 text-sm font-semibold ${
                       myMatchStats
@@ -1496,15 +1496,15 @@ export function PokerTable({
                   </div>
                 </div>
                 <div className="pl-3">
-                  <div className="text-[11px] text-[#7E8883]">已标记手牌</div>
+                  <div className="text-[11px] text-[#7E8883]">Bookmarked Hands</div>
                   <div className="font-mono-num mt-0.5 text-sm font-semibold text-[#E8CF96]">
-                    {bookmarkedHands.length} 手
+                    {bookmarkedHands.length} hands
                   </div>
                 </div>
               </div>
 
               <p className="text-xs leading-relaxed text-[#9AA5A0]">
-                本场盈亏走势与关键转折手牌已归档，复盘完成后可直接离桌返回大厅。
+                Your session results and key hands have been saved. After review, you can return to the lobby.
               </p>
             </div>
 
@@ -1519,7 +1519,7 @@ export function PokerTable({
                 }}
                 className="h-9 rounded border border-white/[0.12] bg-transparent px-4 text-xs text-[#C6D0CB] hover:bg-white/[0.05] hover:text-white transition-colors cursor-pointer whitespace-nowrap"
               >
-                直接离开
+                Leave Now
               </button>
               <button
                 type="button"
@@ -1531,7 +1531,7 @@ export function PokerTable({
                 }}
                 className="h-9 rounded bg-[#D4A853] px-4 text-xs font-bold text-[#0F1210] hover:bg-[#E1B968] transition-colors cursor-pointer whitespace-nowrap"
               >
-                复盘本场
+                Review Session
               </button>
             </div>
           </div>

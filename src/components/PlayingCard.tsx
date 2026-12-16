@@ -62,7 +62,7 @@ export function PlayingCard({
         className={`${sizeClass} relative select-none overflow-hidden bg-[#FAF7EE] p-[2.5px] shadow-[0_2px_0_#C8BEA8,0_6px_14px_rgba(0,0,0,0.52)] border border-black/30 transition-transform duration-150 ${
           dimmed ? 'opacity-40' : ''
         }`}
-        aria-label="暗牌"
+        aria-label="Face-down card"
       >
         <div
           className="relative h-full w-full overflow-hidden rounded-[3px] border border-[#D4A853]/70 bg-[#0D3325]"
@@ -86,7 +86,7 @@ export function PlayingCard({
   const isBigJoker = card.joker === 'big';
   const isRed = isJoker ? isBigJoker : card.suit === 'hearts' || card.suit === 'diamonds';
   const colorClass = isRed ? 'text-[#C61D28]' : 'text-[#12151B]';
-  const rankStr = isJoker ? (isBigJoker ? '大鬼' : '小鬼') : formatRank(card.rank);
+  const rankStr = isJoker ? (isBigJoker ? 'Big Joker' : 'Small Joker') : formatRank(card.rank);
   const suitStr = isJoker ? '' : SUIT_LABELS[card.suit];
   const isCourt = !isJoker && card.rank >= 11 && card.rank <= 13;
   const isAceOfSpades = !isJoker && card.rank === 14 && card.suit === 'spades';

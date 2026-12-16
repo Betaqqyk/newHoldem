@@ -157,19 +157,19 @@ export function TableChatPanel({
       {!open && (
         <div
           data-testid="chat-compact-dock"
-          aria-label="牌桌闲聊与快捷表情"
+          aria-label="Table chat and quick reactions"
           className="pointer-events-auto inline-flex h-9 items-center gap-0.5 rounded-full border border-white/[0.09] bg-[#0B0E10]/82 px-1.5 backdrop-blur-xl shadow-[0_10px_28px_rgba(0,0,0,0.48)]"
         >
           <button
             type="button"
             onClick={() => onOpenChange(true)}
             data-testid="dock-open-chat-btn"
-            aria-label="打开牌桌闲聊 (快捷键 T)"
-            title="牌桌闲聊 (T)"
+            aria-label="Open table chat (shortcut: T)"
+            title="Table chat (T)"
             className="touch-manipulation flex h-7 items-center gap-1.5 rounded-full px-2 text-xs font-medium text-[#DCE2DF] hover:bg-white/[0.07] hover:text-white transition-colors whitespace-nowrap"
           >
             <MessageCircle className="h-3.5 w-3.5 text-[#D4A853]" aria-hidden="true" />
-            <span>闲聊</span>
+            <span>Chat</span>
             {unreadCount > 0 && (
               <span className="font-mono-num flex h-4 min-w-4 items-center justify-center rounded-full bg-[#D4A853] px-1 text-[10px] font-bold text-[#0F1210]">
                 {unreadCount > 99 ? '99+' : unreadCount}
@@ -188,8 +188,8 @@ export function TableChatPanel({
                 key={emoji}
                 type="button"
                 onClick={() => onSendChat(emoji)}
-                aria-label={`发送表情 ${emoji}`}
-                title={`发送 ${emoji}`}
+                aria-label={`Send reaction ${emoji}`}
+                title={`Send ${emoji}`}
                 className="flex h-7 w-7 items-center justify-center rounded-full text-[15px] leading-none hover:scale-115 hover:bg-white/[0.07] active:scale-90 transition-transform duration-150"
               >
                 {emoji}
@@ -203,20 +203,20 @@ export function TableChatPanel({
       {open && (
         <aside
           role="dialog"
-          aria-label="牌桌闲聊"
+          aria-label="Table chat"
           data-testid="table-chat-panel"
           className="pointer-events-auto animate-chat-drawer flex w-full sm:w-[316px] flex-col overflow-hidden rounded-2xl border border-white/[0.1] bg-[#0B0E10]/92 text-[#F3F1EC] backdrop-blur-2xl shadow-[0_22px_54px_rgba(0,0,0,0.74)]"
         >
           {/* Minimal Editorial Header */}
           <div className="flex items-center justify-between border-b border-white/[0.06] px-4 py-2.5">
             <h2 className="text-[13px] font-medium tracking-wide text-[#EFECE5]">
-              牌桌闲聊
+              Table Chat
             </h2>
             <button
               type="button"
               onClick={() => onOpenChange(false)}
-              aria-label="收起牌桌闲聊"
-              title="收起 (Esc)"
+              aria-label="Close table chat"
+              title="Close (Esc)"
               className="flex h-7 w-7 items-center justify-center rounded-full text-[#8B9691] hover:bg-white/[0.07] hover:text-white transition-colors"
             >
               <X className="h-3.5 w-3.5" aria-hidden="true" />
@@ -230,7 +230,7 @@ export function TableChatPanel({
           >
             {messages.length === 0 ? (
               <div className="flex h-full items-center justify-center text-center text-xs text-[#6F7B75]">
-                发个表情或短语，和牌友聊聊这手牌
+                Send a reaction or message to chat with the table
               </div>
             ) : (
               messages.map((msg, idx) => {
@@ -262,7 +262,7 @@ export function TableChatPanel({
                               : 'font-medium text-[#95A29C]'
                           }
                         >
-                          {isMine ? '我' : msg.playerName}
+                          {isMine ? 'You' : msg.playerName}
                         </span>
                         <span className="font-mono-num text-[10px] text-[#5D6762]">
                           {formatMessageTime(msg.createdAt)}
@@ -298,13 +298,13 @@ export function TableChatPanel({
               data-testid="chat-reaction-tray"
               className="border-t border-white/[0.07] bg-[#080A0B]/92 px-3 py-2.5 space-y-2.5"
             >
-              <div className="grid grid-cols-8 gap-0.5" aria-label="快捷表情">
+              <div className="grid grid-cols-8 gap-0.5" aria-label="Quick reactions">
                 {CURATED_TABLE_EMOJIS.map((emoji) => (
                   <button
                     key={emoji}
                     type="button"
                     onClick={() => handleEmojiClick(emoji)}
-                    aria-label={`表情 ${emoji}`}
+                    aria-label={`Reaction ${emoji}`}
                     className="touch-manipulation flex h-8 w-full items-center justify-center rounded-lg text-[18px] leading-none hover:scale-115 hover:bg-white/[0.08] active:scale-90 transition-transform duration-150"
                   >
                     {emoji}
@@ -312,7 +312,7 @@ export function TableChatPanel({
                 ))}
               </div>
 
-              <div className="grid grid-cols-3 gap-1.5 border-t border-white/[0.06] pt-2.5" aria-label="快捷短语">
+              <div className="grid grid-cols-3 gap-1.5 border-t border-white/[0.06] pt-2.5" aria-label="Quick phrases">
                 {CURATED_QUICK_PHRASES.map((phrase) => (
                   <button
                     key={phrase}
@@ -337,9 +337,9 @@ export function TableChatPanel({
                 type="button"
                 data-testid="chat-tray-toggle-btn"
                 onClick={() => setTrayOpen((prev) => !prev)}
-                aria-label={trayOpen ? '收起表情与短语' : '打开表情与短语'}
+                aria-label={trayOpen ? 'Hide reactions and phrases' : 'Show reactions and phrases'}
                 aria-expanded={trayOpen}
-                title="表情与快捷短语"
+                title="Reactions and quick phrases"
                 className={`touch-manipulation flex h-7 w-7 shrink-0 items-center justify-center rounded-full transition-colors ${
                   trayOpen
                     ? 'bg-[#D4A853]/20 text-[#F3DFAC]'
@@ -356,15 +356,15 @@ export function TableChatPanel({
                 maxLength={MAX_CHAT_LENGTH}
                 value={draft}
                 onChange={(e) => setDraft(e.target.value)}
-                placeholder="说点什么…"
-                aria-label="输入牌桌聊天内容"
+                placeholder="Say something…"
+                aria-label="Enter a chat message"
                 className="h-7 min-w-0 flex-1 bg-transparent px-1.5 text-xs text-[#F3F1EC] placeholder:text-[#5F6964] focus:outline-none"
               />
 
               <button
                 type="submit"
                 disabled={!draft.trim()}
-                aria-label="发送聊天"
+                aria-label="Send chat message"
                 className="touch-manipulation flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#D4A853] text-[#0F1210] hover:bg-[#E3BB6C] disabled:bg-white/[0.07] disabled:text-[#5D6762] transition-colors"
               >
                 <SendHorizontal className="h-3.5 w-3.5" aria-hidden="true" />

@@ -54,9 +54,9 @@ export function WinCompositionRing({
     count: number;
     color: string;
   }> = [
-    { key: 'showdown', label: '摊牌胜', count: cleanShowdown, color: '#D4A853' },
-    { key: 'fold', label: '逼弃胜', count: cleanFold, color: '#8CC9AA' },
-    { key: 'other', label: '未胜局', count: nonWins, color: 'rgba(255, 255, 255, 0.14)' },
+    { key: 'showdown', label: 'Showdown Wins', count: cleanShowdown, color: '#D4A853' },
+    { key: 'fold', label: 'Fold Wins', count: cleanFold, color: '#8CC9AA' },
+    { key: 'other', label: 'Hands Not Won', count: nonWins, color: 'rgba(255, 255, 255, 0.14)' },
   ];
 
   const activeNonZero = rawItems.filter((item) => item.count > 0);
@@ -85,9 +85,9 @@ export function WinCompositionRing({
       className="mt-5 pt-4 border-t border-white/[0.08]"
     >
       <div className="mb-3 flex items-baseline justify-between gap-2">
-        <span className="text-[11px] font-medium text-[#9AA5A0]">胜率构成</span>
+        <span className="text-[11px] font-medium text-[#9AA5A0]">Win Breakdown</span>
         <span className="font-mono-num text-[10px] text-[#7D8782]">
-          {safePlayed > 0 ? `${safePlayed} 局` : '暂无样本'}
+          {safePlayed > 0 ? `${safePlayed} hands` : 'No data yet'}
         </span>
       </div>
 
@@ -99,8 +99,8 @@ export function WinCompositionRing({
             role="img"
             aria-label={
               safePlayed > 0
-                ? `胜率 ${winRatePct}%，摊牌胜 ${cleanShowdown} 局，逼弃胜 ${cleanFold} 局`
-                : '暂无胜率构成数据'
+                ? `Win rate ${winRatePct}%, ${cleanShowdown} showdown wins, ${cleanFold} fold wins`
+                : 'No win breakdown data yet'
             }
             className="h-full w-full -rotate-90 select-none"
           >
@@ -151,7 +151,7 @@ export function WinCompositionRing({
               {safePlayed > 0 ? `${focused ? focused.pct : winRatePct}%` : '—'}
             </span>
             <span className="mt-1 text-[9.5px] leading-none text-[#7E8883]">
-              {focused ? focused.label : '总胜率'}
+              {focused ? focused.label : 'Overall Win Rate'}
             </span>
           </div>
         </div>
@@ -182,7 +182,7 @@ export function WinCompositionRing({
                   </span>
                 </span>
                 <span className="font-mono-num text-[11px] font-medium text-[#E5DFD3] shrink-0">
-                  {safePlayed > 0 ? `${seg.count}局` : '—'}
+                  {safePlayed > 0 ? `${seg.count} hands` : '—'}
                 </span>
               </div>
             );

@@ -24,10 +24,10 @@ export interface StreetPotTrendSummary {
 }
 
 const ORDERED_STREETS: ReadonlyArray<{ key: ChartStreetKey; label: string }> = [
-  { key: 'preflop', label: '翻牌前' },
-  { key: 'flop', label: '翻牌' },
-  { key: 'turn', label: '转牌' },
-  { key: 'river', label: '河牌' },
+  { key: 'preflop', label: 'Preflop' },
+  { key: 'flop', label: 'Flop' },
+  { key: 'turn', label: 'Turn' },
+  { key: 'river', label: 'River' },
 ];
 
 const STREET_RANK: Record<StreetPhase, number> = {
@@ -130,7 +130,7 @@ export function buildStreetPotTrend(params: {
         streetAdded: 0,
         streetAddedPlot: null,
         actionCount: 0,
-        highlightAction: '尚未进入',
+        highlightAction: 'Not reached',
         reached: false,
         isCurrent: false,
       })),
@@ -160,7 +160,7 @@ export function buildStreetPotTrend(params: {
         streetAdded: 0,
         streetAddedPlot: null,
         actionCount: 0,
-        highlightAction: '未到该阶段',
+        highlightAction: 'Stage not reached',
         reached: false,
         isCurrent: false,
       };
@@ -190,8 +190,8 @@ export function buildStreetPotTrend(params: {
     const highlightAction = topEvent
       ? `${topEvent.actorName} ${topEvent.actionLabel}`
       : idx === 0
-        ? '盲注底池'
-        : '全员让牌';
+        ? 'Blind pot'
+        : 'Checked around';
 
     if (streetAdded > peakStreetAdded) {
       peakStreetAdded = streetAdded;

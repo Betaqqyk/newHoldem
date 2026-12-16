@@ -1,12 +1,12 @@
 import type { ClientTableView, StreetPhase } from './types';
 
 export const PHASE_STAGE_LABELS: Record<StreetPhase, string> = {
-  waiting: '等待开局',
-  preflop: '翻牌前',
-  flop: '翻牌后',
-  turn: '转牌',
-  river: '河牌',
-  showdown: '摊牌结算',
+  waiting: 'Waiting to Start',
+  preflop: 'Preflop',
+  flop: 'Flop',
+  turn: 'Turn',
+  river: 'River',
+  showdown: 'Showdown',
 };
 
 export interface HandOverviewStats {

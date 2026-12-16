@@ -1239,7 +1239,7 @@ function PokerScene3DInner({
         if (previousStreetPot > 0) {
           nextMarkers.push({
             key: 'felt-pot',
-            positionTag: '上街底池',
+            positionTag: 'PREVIOUS POT',
             amountText: previousStreetPot.toLocaleString(),
             tone: 'pot',
             worldX: POT_WORLD_POS.x,
@@ -1956,7 +1956,7 @@ function PokerScene3DInner({
 
   return (
     <div className="pointer-events-auto absolute inset-0 overflow-hidden bg-[#090B0C]">
-      <div ref={mountRef} className="h-full w-full" aria-label="Three.js 3D 德州扑克桌面" />
+      <div ref={mountRef} className="h-full w-full" aria-label="Three.js 3D poker table" />
       {feltMarkers.length > 0 && !ambientOnly && (
         <div
           aria-hidden="true"
@@ -1993,7 +1993,7 @@ function PokerScene3DInner({
       )}
       {contextLost && (
         <div className="absolute inset-0 flex items-center justify-center bg-[#090B0C]/90 text-sm text-[#D4A853]">
-          正在恢复 3D 桌面渲染上下文…
+          Restoring the 3D table renderer…
         </div>
       )}
     </div>

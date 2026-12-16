@@ -12,11 +12,11 @@ export type SessionKeyHandReason =
   | 'biggest_loss';
 
 export const KEY_HAND_REASON_LABELS: Record<SessionKeyHandReason, string> = {
-  bookmarked: '已标记',
-  biggest_mistake: '核心失误',
-  biggest_pot: '最大底池',
-  biggest_win: '最大盈利',
-  biggest_loss: '最大亏损',
+  bookmarked: 'Bookmarked',
+  biggest_mistake: 'Key Mistake',
+  biggest_pot: 'Largest Pot',
+  biggest_win: 'Biggest Win',
+  biggest_loss: 'Biggest Loss',
 };
 
 export interface SessionPnlPoint {
@@ -100,10 +100,10 @@ function collectDecisions(report: HandReviewReport): HandReviewHeroDecision[] {
 }
 
 const STREET_LABEL_ZH: Record<'preflop' | 'flop' | 'turn' | 'river', string> = {
-  preflop: '翻前',
-  flop: '翻牌圈',
-  turn: '转牌圈',
-  river: '河牌圈',
+  preflop: 'Preflop',
+  flop: 'Flop',
+  turn: 'Turn',
+  river: 'River',
 };
 
 export function buildSessionReviewSummary(
@@ -352,30 +352,30 @@ export function buildSessionReviewSummary(
 
   if (decisionAccuracyPct !== null && decisionAccuracyPct >= 75 && totalDecisions >= 3) {
     sessionStrengths.push(
-      `本场共记录 ${totalDecisions} 处关键决策，精准/合理占比达 ${decisionAccuracyPct}%，整体执行保持较高纪律性。`
+      `This session included ${totalDecisions} key decisions, with ${decisionAccuracyPct}% rated optimal or reasonable. Overall, you showed strong discipline.`
     );
   } else if (optimalDecisions > 0) {
     sessionStrengths.push(
-      `本场共打出 ${optimalDecisions} 次精准节点，在优势底池中能够稳健兑现牌力价值。`
+      `You made ${optimalDecisions} optimal decisions this session and consistently realized your hand value in favorable pots.`
     );
   }
 
   if (cumulativeChips > 0) {
     sessionStrengths.push(
-      `本场收官盈利 +${cumulativeChips.toLocaleString()}（+${cumulativeBB} BB），胜率 ${winRatePct}%（${handsWon}/${totalHands} 手）。`
+      `You finished up +${cumulativeChips.toLocaleString()} chips (+${cumulativeBB} BB), winning ${winRatePct}% of hands (${handsWon}/${totalHands}).`
     );
   }
 
   const foldWinsCount = sorted.filter((r) => r.outcome === 'win' && r.wonByFold).length;
   if (foldWinsCount >= 2) {
     sessionStrengths.push(
-      `通过主动施压逼弃赢下 ${foldWinsCount} 个底池，能够有效利用位置与筹码施压拿走无摊牌利润。`
+      `You won ${foldWinsCount} pots by applying pressure, using position and stack leverage to earn profit without showdown.`
     );
   }
 
   if (sessionStrengths.length === 0 && totalHands > 0) {
     sessionStrengths.push(
-      `完整记录了本场 ${totalHands} 手逐街下注尺度与赔率证据，可用于复盘核对关键转折点。`
+      `Bet sizes and pot odds were recorded for all ${totalHands} hands, making it easy to review key turning points.`
     );
   }
 
@@ -386,11 +386,11 @@ export function buildSessionReviewSummary(
 
   if (worstStreet && worstStreet[1] >= 2) {
     sessionLeaks.push(
-      `${STREET_LABEL_ZH[worstStreet[0]]}累计出现 ${worstStreet[1]} 次关键失误，是本场最集中的失分环节，建议优先回看精选失误手牌。`
+      `${STREET_LABEL_ZH[worstStreet[0]]} had ${worstStreet[1]} key mistakes, making it the session’s biggest source of losses. Review those hands first.`
     );
   } else if (mistakeDecisions > 0) {
     sessionLeaks.push(
-      `本场出现 ${mistakeDecisions} 次关键失误${inaccuracyDecisions > 0 ? `与 ${inaccuracyDecisions} 次轻微偏差` : ''}，多集中在边际牌防守与底池赔率评估。`
+      `This session had ${mistakeDecisions} key mistakes${inaccuracyDecisions > 0 ? ` and ${inaccuracyDecisions} minor inaccuracies` : ''}, mostly involving marginal defense and pot-odds assessment.`
     );
   }
 
@@ -399,26 +399,26 @@ export function buildSessionReviewSummary(
   )[0];
   if (topRepeatedTopic && topRepeatedTopic.count >= 2) {
     sessionLeaks.push(
-      `高频重复问题「${topRepeatedTopic.title}」（出现 ${topRepeatedTopic.count} 手）：${topRepeatedTopic.tip}`
+      `Recurring issue: “${topRepeatedTopic.title}” (seen in ${topRepeatedTopic.count} hands): ${topRepeatedTopic.tip}`
     );
   } else if (topRepeatedTopic && sessionLeaks.length < 2) {
-    sessionLeaks.push(`重点改进方向「${topRepeatedTopic.title}」：${topRepeatedTopic.tip}`);
+    sessionLeaks.push(`Priority for improvement: “${topRepeatedTopic.title}”: ${topRepeatedTopic.tip}`);
   }
 
   if (typeof params.vpipPct === 'number' && totalHands >= 4) {
     if (params.vpipPct > 45) {
       sessionLeaks.push(
-        `本场入池率 VPIP 达 ${params.vpipPct}%，偏宽入池容易在前中位频繁陷入被压制的翻后困局。`
+        `Your VPIP was ${params.vpipPct}% this session. Playing too many hands can leave you dominated after the flop, especially from early and middle position.`
       );
     } else if (params.vpipPct < 14) {
       sessionLeaks.push(
-        `本场入池率 VPIP 仅 ${params.vpipPct}%，打法偏紧，后位可适度放宽偷盲与隔离加注频率。`
+        `Your VPIP was only ${params.vpipPct}% this session. Consider widening your late-position range to steal blinds and isolate limpers more often.`
       );
     }
   }
 
   if (sessionLeaks.length === 0 && totalHands > 0) {
-    sessionLeaks.push('本场未检测到明显负期望关键失误，可结合下方精选大底池回顾下注尺度细节。');
+    sessionLeaks.push('No clear negative-EV mistakes were found. Review the selected large pots below to refine your bet sizing.');
   }
 
   // Pick latest non-empty sessionProfileContext

@@ -528,7 +528,7 @@ export default function App() {
     const params = new URLSearchParams(window.location.search);
     if (params.get("autostart") === "1" && !joinedRoomRef.current) {
       const autoName =
-        playerName.trim() || `牌手${Math.floor(100 + Math.random() * 900)}`;
+        playerName.trim() || `Player ${Math.floor(100 + Math.random() * 900)}`;
       const room = (params.get("room") || "CLUB01").toUpperCase();
       setPlayerName(autoName);
       setActiveRoomId(room);
@@ -868,7 +868,7 @@ export default function App() {
           error?: string;
         };
         if (!res.ok || !data.room) {
-          setErrorMsg(data.error ?? "创建牌桌失败");
+          setErrorMsg(data.error ?? "Could not create the table.");
           return null;
         }
         const created = data.room;
@@ -880,7 +880,7 @@ export default function App() {
         setErrorMsg(null);
         return created;
       } catch {
-        setErrorMsg("无法连接服务器，请检查网络或服务器地址");
+        setErrorMsg("Could not connect to the server. Check your network or server address.");
         return null;
       }
     },
@@ -904,13 +904,13 @@ export default function App() {
           const data = (await res.json().catch(() => ({}))) as {
             error?: string;
           };
-          setErrorMsg(data.error ?? "删除牌桌失败");
+        setErrorMsg(data.error ?? "Could not delete the table.");
           return;
         }
         setRooms((prev) => prev.filter((r) => r.roomId !== roomId));
         setErrorMsg(null);
       } catch {
-        setErrorMsg("删除牌桌失败，无法连接服务器");
+        setErrorMsg("Could not delete the table because the server is unreachable.");
       }
     },
     [playerId, seatSecret],
@@ -937,7 +937,7 @@ export default function App() {
     ): Promise<{ ok: boolean; error?: string; status?: BotChatStatus }> => {
       const targetRoomId = table?.roomId ?? joinedRoomRef.current?.roomId;
       if (!targetRoomId) {
-        return { ok: false, error: "当前未加入牌桌" };
+        return { ok: false, error: "You are not currently at a table." };
       }
       try {
         const res = await fetch(
@@ -960,12 +960,12 @@ export default function App() {
           status?: BotChatStatus;
         };
         if (!res.ok || !data.status) {
-          return { ok: false, error: data.error ?? "保存陪练对话设置失败" };
+          return { ok: false, error: data.error ?? "Could not save AI chat settings." };
         }
         setBotChatStatus(data.status);
         return { ok: true, status: data.status };
       } catch {
-        return { ok: false, error: "无法连接服务器，请稍后重试" };
+        return { ok: false, error: "Could not connect to the server. Please try again." };
       }
     },
     [table?.roomId, playerId, seatSecret],
@@ -977,7 +977,7 @@ export default function App() {
     ): Promise<SessionReviewFetchResult> => {
       const targetRoomId = table?.roomId ?? joinedRoomRef.current?.roomId;
       if (!targetRoomId) {
-        return { ok: false, error: "当前未加入牌桌" };
+        return { ok: false, error: "You are not currently at a table." };
       }
       try {
         const res = await fetch(
@@ -1002,11 +1002,11 @@ export default function App() {
           .json()
           .catch(() => ({}))) as SessionReviewFetchResult;
         if (!res.ok || !data.ok || !data.summary || !data.reportsByHand) {
-          return { ok: false, error: data.error ?? "生成整场复盘失败" };
+          return { ok: false, error: data.error ?? "Could not generate the session review." };
         }
         return data;
       } catch {
-        return { ok: false, error: "无法连接服务器，请稍后重试" };
+        return { ok: false, error: "Could not connect to the server. Please try again." };
       }
     },
     [table?.roomId, playerId, seatSecret],
@@ -1282,7 +1282,7 @@ export default function App() {
           data-testid="ws-reconnecting-banner"
           className="fixed top-14 left-1/2 z-50 -translate-x-1/2 rounded border border-[#D4A853]/50 bg-[#14110B]/95 px-3.5 py-1.5 text-xs font-medium text-[#F0DFB3] shadow-xl"
         >
-          网络连接波动，正在自动重连牌桌…
+          Connection interrupted. Reconnecting to the table…
         </div>
       )}
 
@@ -1298,7 +1298,7 @@ export default function App() {
             onClick={() => setErrorMsg(null)}
             className="text-xs underline hover:text-white"
           >
-            关闭
+            Dismiss
           </button>
         </div>
       )}

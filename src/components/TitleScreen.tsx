@@ -64,7 +64,7 @@ const TURN_TIMER_PRESETS = [
   { label: '30s', sec: 30 },
   { label: '60s', sec: 60 },
   { label: '120s', sec: 120 },
-  { label: '不限时', sec: 0 },
+  { label: 'No limit', sec: 0 },
 ] as const;
 
 const RANK_TIER_TEXT_CLASS: Record<RankTier, string> = {
@@ -139,7 +139,7 @@ export function TitleScreen({
     const matched = rooms.find((r) => r.roomId === cleanId);
     setPendingSeatRoom({
       roomId: cleanId,
-      tableName: tableName || matched?.tableName || '私人牌桌',
+      tableName: tableName || matched?.tableName || 'Private Table',
     });
   };
 
@@ -153,7 +153,7 @@ export function TitleScreen({
     setCustomRoomCode(cleanInvite);
     setPendingSeatRoom({
       roomId: cleanInvite,
-      tableName: matched?.tableName || `受邀牌桌 ${cleanInvite}`,
+      tableName: matched?.tableName || `Invited Table ${cleanInvite}`,
     });
   }, [invitedRoomId, rooms, fadingOut]);
 
@@ -254,7 +254,7 @@ export function TitleScreen({
         </div>
 
         <nav
-          aria-label="大厅导航"
+          aria-label="Lobby navigation"
           className="flex items-center gap-3.5 sm:gap-5 text-xs font-medium shrink-0"
         >
           <button
@@ -263,7 +263,7 @@ export function TitleScreen({
             onClick={onOpenCardGallery}
             className="touch-manipulation py-1.5 text-[#A8B2AD] hover:text-[#F5F2EB] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
-            牌面图鉴
+            Card Gallery
           </button>
 
           <span aria-hidden="true" className="h-3.5 w-px bg-white/[0.1]" />
@@ -283,7 +283,7 @@ export function TitleScreen({
                 showRankAura
               />
               <span className="max-w-[96px] truncate font-medium">
-                {initialName.trim() || profile.displayName || '个人中心'}
+                {initialName.trim() || profile.displayName || 'Profile'}
               </span>
               <span
                 data-testid="lobby-rank-tier"
@@ -302,7 +302,7 @@ export function TitleScreen({
               }}
               className="touch-manipulation py-1.5 text-[#E6CF96] hover:text-[#F8E6B3] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
-              登录
+              Sign in
             </button>
           )}
         </nav>
@@ -315,10 +315,10 @@ export function TitleScreen({
             className="font-display text-3xl sm:text-5xl font-bold tracking-tight text-[#F5F2EB] leading-[1.15]"
             style={{ textWrap: 'balance' }}
           >
-            德州扑克私人牌室
+            Private Texas Hold'em Club
           </h1>
           <p className="mt-2.5 max-w-md text-sm tracking-wide text-[#9DA7A2]">
-            无上限德州扑克 · 两人即开，自定义盲注与筹码深度
+            No-limit Texas Hold'em · Start with two players, with customizable blinds and stacks
           </p>
 
           {invitedRoomId && (
@@ -327,7 +327,7 @@ export function TitleScreen({
               className="mt-5 flex items-center justify-between gap-3 rounded-md border border-white/[0.12] border-l-2 border-l-[#D4A853] bg-[#0C0F11]/92 px-3.5 py-2.5 text-xs"
             >
               <div className="min-w-0">
-                <span className="text-[#9AA5A0]">收到牌桌邀请 · 房号 </span>
+                <span className="text-[#9AA5A0]">Table invitation · Room </span>
                 <span className="font-mono-num font-bold text-[#E8CF96]">{invitedRoomId}</span>
               </div>
               <div className="flex items-center gap-2 shrink-0">
@@ -337,14 +337,14 @@ export function TitleScreen({
                   onClick={() => openSeatModalForRoom(invitedRoomId)}
                   className="touch-manipulation inline-flex h-7 items-center gap-1 rounded bg-[#D4A853] px-3 text-xs font-bold text-[#0F1210] hover:bg-[#E1B968] transition-colors cursor-pointer"
                 >
-                  <span>进入该桌</span>
+                  <span>Join Table</span>
                   <ArrowRight className="h-3 w-3" aria-hidden="true" />
                 </button>
                 {onDismissInvite && (
                   <button
                     type="button"
                     onClick={onDismissInvite}
-                    aria-label="关闭邀请提示"
+                    aria-label="Dismiss invitation"
                     className="flex h-7 w-7 items-center justify-center rounded text-[#848F8A] hover:text-white cursor-pointer"
                   >
                     <X className="h-3.5 w-3.5" aria-hidden="true" />
@@ -357,9 +357,9 @@ export function TitleScreen({
           {/* Directory Toolbar */}
           <div className="mt-8 flex items-center justify-between gap-3 border-b border-white/[0.08] pb-3">
             <div className="flex items-center gap-2 text-xs text-[#8D9792]">
-              <span className="font-medium text-[#DEDAD2]">牌桌大厅</span>
+              <span className="font-medium text-[#DEDAD2]">Table Lobby</span>
               <span aria-hidden="true">·</span>
-              <span className="font-mono-num">{rooms.length} 桌在线</span>
+              <span className="font-mono-num">{rooms.length} tables online</span>
             </div>
 
             <div className="flex items-center gap-3 shrink-0">
@@ -369,7 +369,7 @@ export function TitleScreen({
                 onClick={() => setCustomCodeOpen((prev) => !prev)}
                 className="touch-manipulation text-xs text-[#9AA5A0] hover:text-[#E8CF96] transition-colors whitespace-nowrap cursor-pointer"
               >
-                {customCodeOpen ? '收起房号' : '输房号加入'}
+                {customCodeOpen ? 'Hide Room Code' : 'Join with Room Code'}
               </button>
 
               <button
@@ -381,12 +381,12 @@ export function TitleScreen({
                 {createOpen ? (
                   <>
                     <X className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>收起</span>
+                    <span>Hide</span>
                   </>
                 ) : (
                   <>
                     <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>创建牌桌</span>
+                    <span>Create Table</span>
                   </>
                 )}
               </button>
@@ -403,7 +403,7 @@ export function TitleScreen({
                 id="room-code-input"
                 type="text"
                 maxLength={12}
-                placeholder="输入好友分享的房间号"
+                placeholder="Enter a room code shared by a friend"
                 value={customRoomCode}
                 onChange={(e) => setCustomRoomCode(e.target.value.toUpperCase())}
                 className="font-mono-num h-9 flex-1 rounded border border-white/[0.12] bg-[#080A0B]/95 px-3 text-sm text-[#E8CF96] placeholder:text-[#5B6460] focus:border-[#D4A853] focus:outline-none"
@@ -412,7 +412,7 @@ export function TitleScreen({
                 type="submit"
                 className="touch-manipulation inline-flex h-9 items-center gap-1 rounded bg-[#D4A853] px-3.5 text-xs font-bold text-[#0F1210] hover:bg-[#E1B968] transition-colors whitespace-nowrap cursor-pointer"
               >
-                <span>进入</span>
+                <span>Join</span>
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
             </form>
@@ -430,15 +430,15 @@ export function TitleScreen({
                     htmlFor="create-table-name"
                     className="text-[11px] font-medium text-[#A1ABA6]"
                   >
-                    牌桌名称（可选）
+                    Table Name (Optional)
                   </label>
-                  <span className="text-[11px] text-[#78837E]">房间号将自动生成</span>
+                  <span className="text-[11px] text-[#78837E]">A room code will be generated automatically</span>
                 </div>
                 <input
                   id="create-table-name"
                   type="text"
                   maxLength={24}
-                  placeholder="例：周末好友局"
+                  placeholder="e.g. Weekend Poker Night"
                   value={newTableName}
                   onChange={(e) => setNewTableName(e.target.value)}
                   className="h-9 w-full rounded border border-white/[0.12] bg-[#080A0B] px-3 text-sm text-[#F3F1EC] placeholder:text-[#5B6460] focus:border-[#D4A853] focus:outline-none"
@@ -447,7 +447,7 @@ export function TitleScreen({
 
               <div>
                 <span className="block text-[11px] font-medium text-[#A1ABA6] mb-1.5">
-                  盲注级别
+                  Blind Levels
                 </span>
                 <div className="grid grid-cols-4 gap-1.5">
                   {BLIND_PRESETS.map((preset) => {
@@ -474,24 +474,24 @@ export function TitleScreen({
 
                 <div className="mt-2 grid grid-cols-2 gap-2">
                   <div className="flex items-center gap-2 rounded border border-white/[0.1] bg-[#080A0B] px-2.5 h-8">
-                    <span className="text-[11px] text-[#8E9893] shrink-0">小盲</span>
+                    <span className="text-[11px] text-[#8E9893] shrink-0">Small Blind</span>
                     <input
                       type="number"
                       min={1}
                       max={5000}
-                      aria-label="自定义小盲"
+                      aria-label="Custom small blind"
                       value={customSb}
                       onChange={(e) => setCustomSb(Number(e.target.value))}
                       className="font-mono-num w-full bg-transparent text-right text-xs text-[#F3F1EC] focus:outline-none"
                     />
                   </div>
                   <div className="flex items-center gap-2 rounded border border-white/[0.1] bg-[#080A0B] px-2.5 h-8">
-                    <span className="text-[11px] text-[#8E9893] shrink-0">大盲</span>
+                    <span className="text-[11px] text-[#8E9893] shrink-0">Big Blind</span>
                     <input
                       type="number"
                       min={2}
                       max={10000}
-                      aria-label="自定义大盲"
+                      aria-label="Custom big blind"
                       value={customBb}
                       onChange={(e) => setCustomBb(Number(e.target.value))}
                       className="font-mono-num w-full bg-transparent text-right text-xs text-[#E8CF96] focus:outline-none"
@@ -506,10 +506,10 @@ export function TitleScreen({
                     htmlFor="create-starting-chips"
                     className="text-[11px] font-medium text-[#A1ABA6]"
                   >
-                    初始筹码
+                    Starting Chips
                   </label>
                   <span className="font-mono-num text-[11px] text-[#7D8782]">
-                    最低 {(Math.max(2, customBb) * 10).toLocaleString()}
+                    Minimum {(Math.max(2, customBb) * 10).toLocaleString()}
                   </span>
                 </div>
                 <div className="grid grid-cols-5 gap-1.5">
@@ -533,7 +533,7 @@ export function TitleScreen({
                     min={Math.max(2, customBb) * 10}
                     max={200000}
                     step={100}
-                    aria-label="自定义初始筹码"
+                    aria-label="Custom starting chips"
                     value={startingChips}
                     onChange={(e) => setStartingChips(Number(e.target.value))}
                     className="font-mono-num h-8 w-full rounded border border-white/[0.12] bg-[#080A0B] px-2 text-center text-xs text-[#E8CF96] focus:border-[#D4A853] focus:outline-none"
@@ -543,9 +543,9 @@ export function TitleScreen({
 
               <div>
                 <div className="flex items-center justify-between mb-1.5">
-                  <span className="text-[11px] font-medium text-[#A1ABA6]">回合倒计时</span>
+                  <span className="text-[11px] font-medium text-[#A1ABA6]">Turn Timer</span>
                   <span className="font-mono-num text-[11px] text-[#8CC9AA]">
-                    {turnTimeoutSec === 0 ? '已取消倒计时' : `每回合 ${turnTimeoutSec} 秒`}
+                    {turnTimeoutSec === 0 ? 'Timer disabled' : `${turnTimeoutSec} seconds per turn`}
                   </span>
                 </div>
                 <div className="grid grid-cols-5 gap-1.5">
@@ -578,7 +578,7 @@ export function TitleScreen({
                     min={10}
                     max={185}
                     step={5}
-                    aria-label="回合倒计时滑块（拉至最右取消倒计时）"
+                    aria-label="Turn timer slider (move fully right to disable)"
                     value={turnTimeoutSec === 0 ? 185 : turnTimeoutSec}
                     onChange={(e) => {
                       const v = Number(e.target.value);
@@ -587,7 +587,7 @@ export function TitleScreen({
                     className="poker-slider flex-1"
                   />
                   <span className="font-mono-num w-14 text-right text-[11px] text-[#C8D0CC] shrink-0">
-                    {turnTimeoutSec === 0 ? '不限时' : `${turnTimeoutSec}s`}
+                    {turnTimeoutSec === 0 ? 'No limit' : `${turnTimeoutSec}s`}
                   </span>
                 </div>
               </div>
@@ -606,17 +606,17 @@ export function TitleScreen({
                 />
                 <span className="min-w-0 flex-1">
                   <span className="flex items-center justify-between gap-2 text-xs font-medium text-[#E8EDE9]">
-                    <span>允许玩家随意补充筹码</span>
+                    <span>Allow players to rebuy chips</span>
                     <span
                       className={`text-[10px] font-semibold ${
                         allowRebuy ? 'text-[#8CC9AA]' : 'text-[#F59E0B]'
                       }`}
                     >
-                      {allowRebuy ? '可补码' : '禁补码'}
+                      {allowRebuy ? 'Rebuys On' : 'Rebuys Off'}
                     </span>
                   </span>
                   <span className="mt-0.5 block text-[11px] text-[#838D88]">
-                    开启后玩家可在局间或出局时补满至初始筹码；取消勾选则本桌禁止补码（淘汰制）
+                    When enabled, players can top up to their starting stack between hands or after busting. Disable for elimination play.
                   </span>
                 </span>
               </label>
@@ -635,17 +635,17 @@ export function TitleScreen({
                 />
                 <span className="min-w-0 flex-1">
                   <span className="flex items-center justify-between gap-2 text-xs font-medium text-[#E8EDE9]">
-                    <span>一局结束后 AI 陪练自动亮牌</span>
+                    <span>Automatically reveal AI hole cards after each hand</span>
                     <span
                       className={`text-[10px] font-semibold ${
                         botAutoReveal ? 'text-[#8CC9AA]' : 'text-[#7D8882]'
                       }`}
                     >
-                      {botAutoReveal ? '自动亮牌' : '按规则隐藏'}
+                      {botAutoReveal ? 'Auto-reveal On' : 'Hidden by Rules'}
                     </span>
                   </span>
                   <span className="mt-0.5 block text-[11px] text-[#838D88]">
-                    开启后每手牌结束时，本手所有 AI 陪练自动展示底牌（含弃牌与偷池），方便复盘
+                    When enabled, all AI hole cards are shown at the end of each hand, including folded hands and successful bluffs, for review.
                   </span>
                 </span>
               </label>
@@ -657,7 +657,7 @@ export function TitleScreen({
                 className="touch-manipulation flex h-9 w-full items-center justify-center gap-1.5 rounded bg-[#D4A853] px-4 text-xs font-bold text-[#0F1210] hover:bg-[#E1B968] disabled:opacity-50 transition-colors cursor-pointer"
               >
                 <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>{creating ? '创建中...' : '确认创建牌桌'}</span>
+                <span>{creating ? 'Creating…' : 'Create Table'}</span>
               </button>
             </form>
           )}
@@ -672,7 +672,7 @@ export function TitleScreen({
           <div className="mt-1 max-h-80 overflow-y-auto divide-y divide-white/[0.07]">
             {rooms.length === 0 ? (
               <div className="py-10 text-center text-xs text-[#7E8782]">
-                暂无活跃牌桌，点击上方「创建牌桌」开设新桌。
+                No active tables. Select “Create Table” above to open one.
               </div>
             ) : (
               rooms.map((room) => (
@@ -695,11 +695,11 @@ export function TitleScreen({
                     </div>
                     <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[#8D9792]">
                       <span className="font-mono-num">
-                        盲注 {room.smallBlind}/{room.bigBlind}
+                        Blinds {room.smallBlind}/{room.bigBlind}
                       </span>
                       <span aria-hidden="true">·</span>
                       <span className="font-mono-num">
-                        初始 {room.startingChips.toLocaleString()}
+                        Starting {room.startingChips.toLocaleString()}
                       </span>
                       <span aria-hidden="true">·</span>
                       <span
@@ -707,7 +707,7 @@ export function TitleScreen({
                           room.turnTimeoutSec === 0 ? 'text-[#8CC9AA]' : ''
                         }`}
                       >
-                        {room.turnTimeoutSec === 0 ? '不限时' : `${room.turnTimeoutSec ?? 30}s`}
+                        {room.turnTimeoutSec === 0 ? 'No limit' : `${room.turnTimeoutSec ?? 30}s`}
                       </span>
                       <span aria-hidden="true">·</span>
                       <span
@@ -715,21 +715,21 @@ export function TitleScreen({
                           room.allowRebuy === false ? 'text-[#F59E0B] font-medium' : 'text-[#8D9792]'
                         }
                       >
-                        {room.allowRebuy === false ? '禁补码' : '可补码'}
+                        {room.allowRebuy === false ? 'Rebuys Off' : 'Rebuys On'}
                       </span>
                       {room.botAutoReveal && (
                         <>
                           <span aria-hidden="true">·</span>
-                          <span className="text-[#8CC9AA] font-medium">AI亮牌</span>
+                          <span className="text-[#8CC9AA] font-medium">AI Reveals</span>
                         </>
                       )}
                       <span aria-hidden="true">·</span>
                       <span className="inline-flex items-center gap-1 font-mono-num text-[#B5BEB9]">
                         <Users className="h-3 w-3" aria-hidden="true" />
-                        {room.playerCount}人
+                        {room.playerCount} players
                       </span>
                       <span aria-hidden="true">·</span>
-                      <span>{room.phase === 'waiting' ? '等待开局' : '对局中'}</span>
+                      <span>{room.phase === 'waiting' ? 'Waiting' : 'In Progress'}</span>
                     </div>
                   </button>
 
@@ -740,13 +740,13 @@ export function TitleScreen({
                       onClick={() => openSeatModalForRoom(room.roomId, room.tableName)}
                       className="touch-manipulation h-8 rounded border border-[#D4A853]/40 bg-[#14181B]/90 px-3.5 text-xs font-semibold text-[#E8CF96] hover:border-[#D4A853] hover:bg-[#D4A853] hover:text-[#0F1210] transition-colors whitespace-nowrap cursor-pointer"
                     >
-                      进入
+                      Join
                     </button>
                     <button
                       type="button"
                       onClick={() => onDeleteRoom(room.roomId)}
-                      aria-label={`删除牌桌 ${room.tableName}`}
-                      title="删除牌桌"
+                      aria-label={`Delete table ${room.tableName}`}
+                      title="Delete table"
                       className="touch-manipulation flex h-8 w-8 items-center justify-center rounded border border-white/[0.08] text-[#8E9893] hover:border-[#DC2626]/50 hover:bg-[#DC2626]/15 hover:text-[#FCA5A5] transition-colors cursor-pointer"
                     >
                       <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -762,15 +762,15 @@ export function TitleScreen({
       {/* Quiet Footer */}
       <footer className="mx-auto w-full max-w-6xl border-t border-white/[0.06] px-5 py-3.5 sm:px-8 text-center sm:text-left text-xs text-[#6F7873]">
         {isDesktop
-          ? '快捷键：F 弃牌 · C / 空格 让牌或跟注 · R 加注 · T 对话 · M 静音'
-          : '移动端极简 2D 牌桌模式 · 点击下方按钮操作'}
+          ? 'Shortcuts: F Fold · C / Space Check or Call · R Raise · T Chat · M Mute'
+          : 'Mobile 2D table mode · Use the buttons below'}
       </footer>
 
       {/* Lightweight Pre-Table Seat Registration Popup */}
       <SeatEntryModal
         open={Boolean(pendingSeatRoom)}
         roomId={pendingSeatRoom?.roomId ?? 'CLUB01'}
-        tableName={pendingSeatRoom?.tableName ?? '私人牌桌'}
+        tableName={pendingSeatRoom?.tableName ?? 'Private Table'}
         initialName={initialName || profile?.displayName || ''}
         initialAvatar={profile ? sanitizeAvatar(profile.avatar || avatar) : avatar}
         isAuthenticated={Boolean(profile)}

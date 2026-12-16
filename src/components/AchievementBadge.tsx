@@ -690,11 +690,11 @@ function AchievementHoverCard({
 
       <div className="mt-2 space-y-1.5 text-[11px] leading-relaxed">
         <div>
-          <span className="text-[#7E8883]">解锁条件：</span>
+          <span className="text-[#7E8883]">Unlock requirement:</span>
           <span className="text-[#D4CFC4]">{def.description}</span>
         </div>
         <div className="font-mono-num">
-          <span className="text-[#7E8883]">解锁日期：</span>
+          <span className="text-[#7E8883]">Unlocked:</span>
           <span className="text-[#E8CF96]">
             {formatAchievementDateTime(unlockedAt)}
           </span>
@@ -801,7 +801,7 @@ export function AvatarAchievementShowcase({
     <div
       ref={triggerRef}
       data-testid="avatar-badge-showcase"
-      aria-label={`佩戴勋章：${def.name}`}
+      aria-label={`Equip badge: ${def.name}`}
       className={`pointer-events-auto inline-flex items-center justify-center ${className}`}
       onClick={(e) => e.stopPropagation()}
       onMouseEnter={openTooltip}
@@ -810,7 +810,7 @@ export function AvatarAchievementShowcase({
       <button
         type="button"
         data-testid={`showcase-medal-${activeId}`}
-        aria-label={`佩戴勋章 ${def.name}：${def.description}`}
+        aria-label={`Equip badge ${def.name}: ${def.description}`}
         onFocus={openTooltip}
         onBlur={() => setHoveredRect(null)}
         onClick={() => {
@@ -905,7 +905,7 @@ export function AchievementMedalRow({
       )}
       {winStreak >= 2 && (
         <span
-          title={`当前 ${winStreak} 连胜`}
+          title={`Current streak: ${winStreak} wins`}
           className="font-mono-num inline-flex items-center gap-0.5 text-[10px] font-semibold text-[#E8CF96]"
         >
           <Flame className="h-2.5 w-2.5 text-[#D4A853]" aria-hidden="true" />

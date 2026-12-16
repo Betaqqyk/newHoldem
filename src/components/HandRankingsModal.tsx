@@ -12,23 +12,23 @@ interface HandRankingsModalProps {
 }
 
 const RANKINGS = [
-  { rank: '1', name: '皇家同花顺', example: 'A♠ K♠ Q♠ J♠ 10♠', desc: '同花色的 A 到 10' },
-  { rank: '2', name: '同花顺', example: '9♥ 8♥ 7♥ 6♥ 5♥', desc: '同花色的五张连续牌' },
-  { rank: '3', name: '四条', example: 'K♠ K♥ K♦ K♣ 9♠', desc: '四张相同点数的牌' },
-  { rank: '4', name: '葫芦', example: 'Q♠ Q♥ Q♦ 7♣ 7♠', desc: '三张相同点数加一对' },
-  { rank: '5', name: '同花', example: 'A♦ J♦ 8♦ 6♦ 2♦', desc: '五张相同花色的牌' },
-  { rank: '6', name: '顺子', example: '10♣ 9♠ 8♥ 7♦ 6♠', desc: '五张连续点数的牌' },
-  { rank: '7', name: '三条', example: '8♠ 8♥ 8♦ A♣ 4♠', desc: '三张相同点数的牌' },
-  { rank: '8', name: '两对', example: 'J♠ J♦ 5♣ 5♥ A♠', desc: '两组不同点数的对子' },
-  { rank: '9', name: '一对', example: 'A♠ A♥ Q♦ 9♣ 3♠', desc: '两张相同点数的牌' },
-  { rank: '10', name: '高牌', example: 'A♣ J♠ 9♦ 6♥ 2♣', desc: '按单张最大点数比大小' },
+  { rank: '1', name: 'Royal Flush', example: 'A♠ K♠ Q♠ J♠ 10♠', desc: 'A through 10, all in the same suit' },
+  { rank: '2', name: 'Straight Flush', example: '9♥ 8♥ 7♥ 6♥ 5♥', desc: 'Five consecutive cards of the same suit' },
+  { rank: '3', name: 'Four of a Kind', example: 'K♠ K♥ K♦ K♣ 9♠', desc: 'Four cards of the same rank' },
+  { rank: '4', name: 'Full House', example: 'Q♠ Q♥ Q♦ 7♣ 7♠', desc: 'Three of a kind and a pair' },
+  { rank: '5', name: 'Flush', example: 'A♦ J♦ 8♦ 6♦ 2♦', desc: 'Five cards of the same suit' },
+  { rank: '6', name: 'Straight', example: '10♣ 9♠ 8♥ 7♦ 6♠', desc: 'Five consecutive ranks' },
+  { rank: '7', name: 'Three of a Kind', example: '8♠ 8♥ 8♦ A♣ 4♠', desc: 'Three cards of the same rank' },
+  { rank: '8', name: 'Two Pair', example: 'J♠ J♦ 5♣ 5♥ A♠', desc: 'Two different pairs' },
+  { rank: '9', name: 'One Pair', example: 'A♠ A♥ Q♦ 9♣ 3♠', desc: 'Two cards of the same rank' },
+  { rank: '10', name: 'High Card', example: 'A♣ J♠ 9♦ 6♥ 2♣', desc: 'Ranked by the highest individual card' },
 ];
 
 const SUIT_OPTIONS: Array<{ id: Suit; label: string; symbol: string; isRed: boolean }> = [
-  { id: 'spades', label: '黑桃', symbol: '♠', isRed: false },
-  { id: 'hearts', label: '红心', symbol: '♥', isRed: true },
-  { id: 'diamonds', label: '方块', symbol: '♦', isRed: true },
-  { id: 'clubs', label: '梅花', symbol: '♣', isRed: false },
+  { id: 'spades', label: 'Spades', symbol: '♠', isRed: false },
+  { id: 'hearts', label: 'Hearts', symbol: '♥', isRed: true },
+  { id: 'diamonds', label: 'Diamonds', symbol: '♦', isRed: true },
+  { id: 'clubs', label: 'Clubs', symbol: '♣', isRed: false },
 ];
 
 export function HandRankingsModal({
@@ -59,32 +59,32 @@ export function HandRankingsModal({
   const showcaseCards: Array<{ key: string; title: string; subtitle: string; card: Card }> = [
     {
       key: `J_${courtSuit}`,
-      title: 'J · 侍卫骑士',
-      subtitle: '羽帽与长戟',
+      title: 'J · Knight',
+      subtitle: 'Feathered cap and halberd',
       card: { rank: 11, suit: courtSuit },
     },
     {
       key: `Q_${courtSuit}`,
-      title: 'Q · 皇家王后',
-      subtitle: '珠冠与玫瑰',
+      title: 'Q · Queen',
+      subtitle: 'Jeweled crown and rose',
       card: { rank: 12, suit: courtSuit },
     },
     {
       key: `K_${courtSuit}`,
-      title: 'K · 尊爵国王',
-      subtitle: '五拱冠与宝剑',
+      title: 'K · King',
+      subtitle: 'Arched crown and sword',
       card: { rank: 13, suit: courtSuit },
     },
     {
       key: 'joker_little',
-      title: '小鬼 · 素银弄臣',
-      subtitle: '黑白版画风三铃帽',
+      title: 'Small Joker · Silver Jester',
+      subtitle: 'Monochrome woodcut-style three-bell cap',
       card: { rank: 14, suit: 'spades', joker: 'little' },
     },
     {
       key: 'joker_big',
-      title: '大鬼 · 彩绘皇丑',
-      subtitle: '全彩红金五铃华服',
+      title: 'Big Joker · Royal Jester',
+      subtitle: 'Full-color red and gold five-bell costume',
       card: { rank: 14, suit: 'hearts', joker: 'big' },
     },
   ];
@@ -103,13 +103,13 @@ export function HandRankingsModal({
       >
         <div className="flex items-center justify-between gap-3 px-6 pt-5 pb-3">
           <h2 id="rankings-title" className="font-display text-lg font-medium tracking-wide text-[#F4EFE4]">
-            {tab === 'rankings' ? '德州扑克牌型大小' : '宫廷人像与大小鬼牌面图鉴'}
+            {tab === 'rankings' ? 'Poker Hand Rankings' : 'Court Cards and Jokers Gallery'}
           </h2>
 
           <button
             type="button"
             onClick={onClose}
-            aria-label="关闭牌型说明"
+            aria-label="Close hand rankings"
             className="flex h-8 w-8 items-center justify-center rounded-full text-[#8B9691] hover:bg-white/[0.07] hover:text-white transition-colors"
           >
             <X className="h-4 w-4" aria-hidden="true" />
@@ -127,7 +127,7 @@ export function HandRankingsModal({
                 : 'text-[#87928C] hover:text-[#D5DDD8]'
             }`}
           >
-            牌型大小
+            Hand Rankings
             {tab === 'rankings' && (
               <span className="absolute inset-x-0 bottom-0 h-[2px] bg-[#D4A853]" />
             )}
@@ -142,7 +142,7 @@ export function HandRankingsModal({
                 : 'text-[#87928C] hover:text-[#D5DDD8]'
             }`}
           >
-            牌面图鉴
+            Card Gallery
             {tab === 'gallery' && (
               <span className="absolute inset-x-0 bottom-0 h-[2px] bg-[#D4A853]" />
             )}
@@ -172,7 +172,7 @@ export function HandRankingsModal({
           <div className="overflow-y-auto px-5 sm:px-6 py-5 space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <p className="text-xs text-[#9AA6A1]">
-                采用对称双头宫廷人像与传统弄臣大小鬼插画。注：标准德州扑克仅使用 52 张常规牌（不含大小鬼）。
+                Symmetrical double-ended court cards and traditional joker illustrations. Note: standard Texas Hold’em uses only 52 regular cards and does not include jokers.
               </p>
 
               <div className="flex items-center gap-1 rounded-md border border-white/10 bg-[#080A0B] p-1">

@@ -211,7 +211,7 @@ export function PersonalCenterModal({
   );
 
   const personaCacheKey = useMemo(() => {
-    const cleanLookup = (draftName.trim() || playerName || "牌手").trim();
+    const cleanLookup = (draftName.trim() || playerName || "Player").trim();
     const m = personaReport.metrics;
     return `${cleanLookup}:${personaReport.handsPlayed}:${m.vpipPct}:${m.pfrPct}:${m.aggPct}`;
   }, [draftName, playerName, personaReport]);
@@ -247,7 +247,7 @@ export function PersonalCenterModal({
           headers,
           signal: controller.signal,
           body: JSON.stringify({
-            playerName: (draftName.trim() || playerName || "牌手").trim(),
+            playerName: (draftName.trim() || playerName || "Player").trim(),
             behaviorStats: resolvedBehaviorStats,
           }),
         });
@@ -257,7 +257,7 @@ export function PersonalCenterModal({
           error?: string;
         };
         if (!res.ok || !data.ok || !data.analysis) {
-          setAiError(data.error ?? "画像解读暂时不可用，请稍后重试。");
+          setAiError(data.error ?? "Player analysis is temporarily unavailable. Please try again.");
           return;
         }
         aiCacheKeyRef.current = personaCacheKey;
@@ -265,7 +265,7 @@ export function PersonalCenterModal({
         setAiError(null);
       } catch (err) {
         if (err instanceof DOMException && err.name === "AbortError") return;
-        setAiError("暂时无法获取牌风解读，请检查网络后重试。");
+        setAiError("Could not load the player analysis. Check your network and try again.");
       } finally {
         if (aiAbortRef.current === controller) {
           aiAbortRef.current = null;
@@ -332,7 +332,7 @@ export function PersonalCenterModal({
 
   const previewProfile = resolvePlayerAvatarProfile(
     {
-      name: draftName.trim() || playerName || "牌手",
+      name: draftName.trim() || playerName || "Player",
       avatar: playerAvatar,
       achievements: unlockedIds,
       achievementDates,
@@ -393,12 +393,12 @@ export function PersonalCenterModal({
     e.target.value = "";
     if (!file) return;
     if (!file.type.startsWith("image/")) {
-      setUploadError("仅支持 PNG、JPG 或 WebP 图片");
+      setUploadError("Only PNG, JPG, or WebP images are supported.");
       return;
     }
     const processed = await resizeAvatarImage(file);
     if (!processed) {
-      setUploadError("图片处理失败，请更换一张重试");
+      setUploadError("Could not process the image. Choose another image and try again.");
       return;
     }
     setUploadError(null);
@@ -419,7 +419,7 @@ export function PersonalCenterModal({
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="个人中心"
+      aria-label="Player profile"
       data-testid="personal-center-modal"
       className="personal-center-modal pointer-events-auto fixed inset-0 z-50 flex items-center justify-center bg-black/76 backdrop-blur-sm p-3 sm:p-6"
       onClick={onClose}
@@ -434,12 +434,12 @@ export function PersonalCenterModal({
             {/* Mobile Close Row */}
             <div className="mb-4 flex items-center justify-between md:hidden">
               <span className="font-display text-sm font-bold tracking-tight text-[#F5F2EB]">
-                牌手档案
+                Player Profile
               </span>
               <button
                 type="button"
                 onClick={onClose}
-                aria-label="关闭个人中心"
+                aria-label="Close profile"
                 className="flex h-8 w-8 items-center justify-center rounded border border-white/[0.08] text-[#9AA5A0] hover:bg-white/[0.05] hover:text-white cursor-pointer"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
@@ -463,8 +463,8 @@ export function PersonalCenterModal({
                   data-testid="pc-name-input"
                   type="text"
                   maxLength={18}
-                  aria-label="牌手昵称"
-                  placeholder="未命名牌手"
+                  aria-label="Player nickname"
+                  placeholder="Unnamed Player"
                   value={draftName}
                   onChange={(e) => setDraftName(e.target.value)}
                   onBlur={commitName}
@@ -484,7 +484,7 @@ export function PersonalCenterModal({
                   data-testid="pc-rank-tier-label"
                   className={`font-semibold ${RANK_TIER_TEXT_CLASS[previewProfile.rankTier]}`}
                 >
-                  {previewProfile.rankTierLabel}段位
+                  {previewProfile.rankTierLabel} Rank
                 </span>
                 {activeEquippedId && activeEquippedDef && (
                   <>
@@ -517,13 +517,13 @@ export function PersonalCenterModal({
             <div className="mt-6 border-y border-white/[0.08] divide-y divide-white/[0.08]">
               <div className="grid grid-cols-2 divide-x divide-white/[0.08] py-2.5">
                 <div className="pr-3">
-                  <div className="text-[11px] text-[#7E8883]">积分</div>
+                  <div className="text-[11px] text-[#7E8883]">Points</div>
                   <div className="mt-1 font-mono-num text-sm leading-none font-bold text-[#E8CF96]">
                     {previewProfile.points.toLocaleString()}
                   </div>
                 </div>
                 <div className="pl-3">
-                  <div className="text-[11px] text-[#7E8883]">胜率</div>
+                  <div className="text-[11px] text-[#7E8883]">Win Rate</div>
                   <div className="mt-1 font-mono-num text-sm leading-none font-bold text-[#F3F1EC]">
                     {winRate}
                   </div>
@@ -531,16 +531,16 @@ export function PersonalCenterModal({
               </div>
               <div className="grid grid-cols-2 divide-x divide-white/[0.08] py-2.5">
                 <div className="pr-3">
-                  <div className="text-[11px] text-[#7E8883]">最高连胜</div>
+                  <div className="text-[11px] text-[#7E8883]">Best Win Streak</div>
                   <div className="mt-1 font-mono-num text-sm leading-none font-bold text-[#F3F1EC]">
                     {maxWinStreak}
                     <span className="ml-0.5 text-[11px] font-normal text-[#7E8883]">
-                      局
+                      hands
                     </span>
                   </div>
                 </div>
                 <div className="pl-3">
-                  <div className="text-[11px] text-[#7E8883]">最大底池</div>
+                  <div className="text-[11px] text-[#7E8883]">Largest Pot</div>
                   <div className="mt-1 font-mono-num text-sm leading-none font-bold text-[#F3F1EC]">
                     {maxPotWon > 0 ? maxPotWon.toLocaleString() : "—"}
                   </div>
@@ -567,7 +567,7 @@ export function PersonalCenterModal({
                 className="touch-manipulation inline-flex h-9 w-full items-center justify-center gap-1.5 rounded border border-white/[0.12] bg-transparent text-xs text-[#9AA5A0] hover:bg-white/[0.05] hover:text-white transition-colors cursor-pointer"
               >
                 <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>退出登录</span>
+                <span>Sign Out</span>
               </button>
             ) : onRequestEmailLogin ? (
               <button
@@ -580,7 +580,7 @@ export function PersonalCenterModal({
                 className="touch-manipulation inline-flex h-9 w-full items-center justify-center gap-1.5 rounded bg-[#D4A853] text-xs font-bold text-[#0F1210] hover:bg-[#E1B968] transition-colors cursor-pointer"
               >
                 <LogIn className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>登录账号</span>
+                <span>Sign In</span>
               </button>
             ) : null}
           </div>
@@ -592,7 +592,7 @@ export function PersonalCenterModal({
           <div className="flex items-center justify-between gap-4 border-b border-white/[0.08] bg-[#090B0C] px-5 sm:px-6">
             <div
               role="tablist"
-              aria-label="个人中心分区"
+              aria-label="Profile sections"
               className="flex items-center gap-5"
             >
               <button
@@ -607,7 +607,7 @@ export function PersonalCenterModal({
                     : "border-transparent text-[#8B9590] hover:text-white"
                 }`}
               >
-                <span>勋章陈列</span>
+                <span>Achievements</span>
               </button>
 
               <button
@@ -622,7 +622,7 @@ export function PersonalCenterModal({
                     : "border-transparent text-[#8B9590] hover:text-white"
                 }`}
               >
-                <span>打法画像</span>
+                <span>Player Insights</span>
               </button>
 
               <button
@@ -637,7 +637,7 @@ export function PersonalCenterModal({
                     : "border-transparent text-[#8B9590] hover:text-white"
                 }`}
               >
-                <span>形象设置</span>
+                <span>Appearance</span>
               </button>
             </div>
 
@@ -645,7 +645,7 @@ export function PersonalCenterModal({
               type="button"
               data-testid="personal-center-close-btn"
               onClick={onClose}
-              aria-label="关闭个人中心"
+              aria-label="Close profile"
               className="hidden md:flex h-8 w-8 items-center justify-center rounded border border-white/[0.08] text-[#9AA5A0] hover:bg-white/[0.05] hover:text-white transition-colors cursor-pointer"
             >
               <X className="h-4 w-4" aria-hidden="true" />
@@ -660,7 +660,7 @@ export function PersonalCenterModal({
                   {(["all", "glory", "fun", "tactics"] as const).map((cat) => {
                     const active = category === cat;
                     const label =
-                      cat === "all" ? "全部" : ACHIEVEMENT_CATEGORY_LABELS[cat];
+                      cat === "all" ? "All" : ACHIEVEMENT_CATEGORY_LABELS[cat];
                     return (
                       <button
                         key={cat}
@@ -681,7 +681,7 @@ export function PersonalCenterModal({
 
                 {activeEquippedDef && (
                   <div className="pb-2.5 text-[11px] text-[#7E8883]">
-                    当前佩戴
+                    Currently Equipped
                     <strong className="ml-1.5 font-semibold text-[#E8CF96]">
                       {activeEquippedDef.name}
                     </strong>
@@ -727,10 +727,10 @@ export function PersonalCenterModal({
                             {equipped ? (
                               <>
                                 <Check className="h-3 w-3" aria-hidden="true" />
-                                <span>已佩戴</span>
+                                <span>Equipped</span>
                               </>
                             ) : (
-                              <span>佩戴</span>
+                              <span>Equip</span>
                             )}
                           </span>
 
@@ -773,9 +773,9 @@ export function PersonalCenterModal({
                     }
                   >
                     <div className="mb-3 flex items-center justify-between text-[11px] font-medium text-[#7E8883]">
-                      <span>未解锁勋章</span>
+                      <span>Locked Achievements</span>
                       <span className="font-mono-num">
-                        {lockedList.length} 枚
+                        {lockedList.length} badges
                       </span>
                     </div>
                     <div
@@ -904,7 +904,7 @@ export function PersonalCenterModal({
                               ·
                             </span>
                             <span className="text-[#8CC9AA]">
-                              已按近 {activeAiAnalysis.analyzedHands} 手实战更新
+                              Updated from your last {activeAiAnalysis.analyzedHands} hands
                             </span>
                           </>
                         )}
@@ -925,7 +925,7 @@ export function PersonalCenterModal({
                               className="h-3.5 w-3.5 animate-spin text-[#D4A853]"
                               aria-hidden="true"
                             />
-                            <span>解读中</span>
+                            <span>Analyzing…</span>
                           </>
                         ) : (
                           <>
@@ -934,7 +934,7 @@ export function PersonalCenterModal({
                               aria-hidden="true"
                             />
                             <span>
-                              {activeAiAnalysis ? "更新解读" : "生成深度解读"}
+                              {activeAiAnalysis ? "Refresh Analysis" : "Generate In-Depth Analysis"}
                             </span>
                           </>
                         )}
@@ -946,7 +946,7 @@ export function PersonalCenterModal({
                   <div className="grid grid-cols-3 sm:grid-cols-6 sm:divide-x divide-white/[0.08] border-y border-white/[0.08] py-2.5 gap-y-2.5 sm:gap-y-0">
                     {[
                       {
-                        label: "入池 VPIP",
+                        label: "Voluntarily Put Money In (VPIP)",
                         value:
                           personaReport.handsPlayed > 0
                             ? `${personaReport.metrics.vpipPct}%`
@@ -954,7 +954,7 @@ export function PersonalCenterModal({
                         tone: "text-[#F3F1EC]",
                       },
                       {
-                        label: "加注 PFR",
+                        label: "Preflop Raise (PFR)",
                         value:
                           personaReport.handsPlayed > 0
                             ? `${personaReport.metrics.pfrPct}%`
@@ -962,7 +962,7 @@ export function PersonalCenterModal({
                         tone: "text-[#F3F1EC]",
                       },
                       {
-                        label: "进攻 Agg%",
+                        label: "Aggression (Agg%)",
                         value:
                           personaReport.handsPlayed > 0
                             ? `${personaReport.metrics.aggPct}%`
@@ -970,7 +970,7 @@ export function PersonalCenterModal({
                         tone: "text-[#E8CF96]",
                       },
                       {
-                        label: "持续下注",
+                        label: "Continuation Bet",
                         value:
                           personaReport.metrics.cbetPct !== null
                             ? `${personaReport.metrics.cbetPct}%`
@@ -978,7 +978,7 @@ export function PersonalCenterModal({
                         tone: "text-[#F3F1EC]",
                       },
                       {
-                        label: "摊牌 W$SD",
+                        label: "Won at Showdown (W$SD)",
                         value:
                           personaReport.metrics.wsdPct !== null
                             ? `${personaReport.metrics.wsdPct}%`
@@ -1030,7 +1030,7 @@ export function PersonalCenterModal({
                       <div className="space-y-3">
                         <div className="flex items-baseline justify-between gap-2 border-b border-white/[0.08] pb-2">
                           <span className="text-xs font-semibold text-[#E8CF96]">
-                            牌风总评
+                            Overall Playing Style
                           </span>
                           <span className="font-mono-num text-[11px] text-[#7E8883]">
                             AF{" "}
@@ -1049,7 +1049,7 @@ export function PersonalCenterModal({
                               className="h-3.5 w-3.5 animate-spin text-[#D4A853]"
                               aria-hidden="true"
                             />
-                            <span>正在整理近期对局指标…</span>
+                            <span>Preparing recent hand statistics…</span>
                           </div>
                         ) : (
                           <>
@@ -1061,7 +1061,7 @@ export function PersonalCenterModal({
                             {activeAiAnalysis?.radarInsight && (
                               <div className="border-t border-white/[0.08] pt-3 space-y-1">
                                 <div className="text-[10px] font-medium text-[#7E8883]">
-                                  形态注记
+                                  Archetype Notes
                                 </div>
                                 <p className="text-[11.5px] leading-relaxed text-[#9AA5A0]">
                                   {activeAiAnalysis.radarInsight}
@@ -1083,7 +1083,7 @@ export function PersonalCenterModal({
                             onClick={() => void requestAiPersonaAnalysis(true)}
                             className="shrink-0 underline underline-offset-2 text-[#F5E4B8] hover:text-white cursor-pointer"
                           >
-                            重试
+                            Retry
                           </button>
                         </div>
                       )}
@@ -1093,8 +1093,7 @@ export function PersonalCenterModal({
                   {/* Unboxed Hairline Trait Ledger + Actionable Plan */}
                   {personaReport.handsPlayed === 0 ? (
                     <div className="border-y border-white/[0.08] py-8 text-center text-xs leading-relaxed text-[#7E8883]">
-                      完成对局后，系统将结合 VPIP、PFR、Agg%
-                      与复盘记录绘制六维雷达，并归纳你的牌风优劣、对局习惯与改进建议。
+                      After you play, the system combines VPIP, PFR, Agg%, and review data to create a six-dimension radar chart and summarize your strengths, habits, and areas to improve.
                     </div>
                   ) : (
                     <>
@@ -1104,11 +1103,11 @@ export function PersonalCenterModal({
                         <div className="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-white/[0.08]">
                           <div className="py-4 sm:pr-5 space-y-3">
                             <h4 className="text-xs font-semibold text-[#8CC9AA]">
-                              核心优势
+                              Key Strengths
                             </h4>
                             {displayStrengths.length === 0 ? (
                               <p className="text-[11.5px] text-[#7E8883]">
-                                随着对局增加将自动提炼核心优势。
+                                Your key strengths will emerge as you play more hands.
                               </p>
                             ) : (
                               <div className="space-y-3">
@@ -1135,11 +1134,11 @@ export function PersonalCenterModal({
 
                           <div className="py-4 sm:pl-5 space-y-3">
                             <h4 className="text-xs font-semibold text-[#E07A7A]">
-                              主要短板与漏洞
+                              Main Leaks and Weaknesses
                             </h4>
                             {displayWeaknesses.length === 0 ? (
                               <p className="text-[11.5px] text-[#7E8883]">
-                                当前样本暂未检出明显结构性漏洞。
+                                No clear structural leaks were found in the current sample.
                               </p>
                             ) : (
                               <div className="space-y-3">
@@ -1169,11 +1168,11 @@ export function PersonalCenterModal({
                         <div className="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-white/[0.08]">
                           <div className="py-4 sm:pr-5 space-y-3">
                             <h4 className="text-xs font-semibold text-[#E8CF96]">
-                              良好习惯
+                              Good Habits
                             </h4>
                             {displayGoodHabits.length === 0 ? (
                               <p className="text-[11.5px] text-[#7E8883]">
-                                完成 3 局以上后生成稳定习惯记录。
+                                Play at least 3 hands to build a reliable habit profile.
                               </p>
                             ) : (
                               <div className="space-y-3">
@@ -1200,11 +1199,11 @@ export function PersonalCenterModal({
 
                           <div className="py-4 sm:pl-5 space-y-3">
                             <h4 className="text-xs font-semibold text-[#D4A853]">
-                              需戒除的习惯
+                              Habits to Break
                             </h4>
                             {displayBadHabits.length === 0 ? (
                               <p className="text-[11.5px] text-[#7E8883]">
-                                当前暂未检出重复性坏习惯。
+                                No recurring bad habits were found in the current sample.
                               </p>
                             ) : (
                               <div className="space-y-3">
@@ -1239,10 +1238,10 @@ export function PersonalCenterModal({
                         >
                           <div className="flex items-baseline justify-between gap-2">
                             <h4 className="text-xs font-semibold text-[#E8CF96]">
-                              阶段改进建议
+                              Improvement Plan
                             </h4>
                             <span className="font-mono-num text-[10px] text-[#7E8883]">
-                              {activeAiAnalysis ? "基于实测数据" : "统计基线"}
+                              {activeAiAnalysis ? "Based on observed data" : "Statistical baseline"}
                             </span>
                           </div>
                           <div className="divide-y divide-white/[0.08] border-y border-white/[0.08]">
@@ -1287,15 +1286,15 @@ export function PersonalCenterModal({
                     >
                       <div className="flex flex-wrap items-baseline justify-between gap-2">
                         <h4 className="text-xs font-semibold text-[#EAE6DC]">
-                          复盘与当局画像联动
+                          Review and Session Insights
                         </h4>
                         {personaReport.reviewAccuracyPct !== null && (
                           <span className="font-mono-num text-[11px] text-[#9AA5A0]">
-                            决策达标率{" "}
+                            Decision Quality{" "}
                             <strong className="text-[#8CC9AA]">
                               {personaReport.reviewAccuracyPct}%
                             </strong>{" "}
-                            （{personaReport.totalReviewedDecisions} 节点）
+                            ({personaReport.totalReviewedDecisions} decisions)
                           </span>
                         )}
                       </div>
@@ -1303,7 +1302,7 @@ export function PersonalCenterModal({
                       {personaReport.exposedPatterns.length > 0 && (
                         <div className="space-y-2">
                           <div className="text-[11px] text-[#7E8883]">
-                            牌桌上最常被对手捕捉的倾向
+                            Most Exploitable Table Tendencies
                           </div>
                           <div className="divide-y divide-white/[0.08] border-y border-white/[0.08]">
                             {personaReport.exposedPatterns.map((ep) => (
@@ -1313,14 +1312,14 @@ export function PersonalCenterModal({
                                     {ep.label}
                                   </span>
                                   <span className="font-mono-num text-[11px] text-[#7D8782]">
-                                    触发 {ep.count} 局
+                                    Seen in {ep.count} hands
                                   </span>
                                 </div>
                                 <p className="text-[11.5px] leading-relaxed text-[#9AA5A0]">
-                                  反制风险：{ep.counterRisk}
+                                  Counter-Strategy Risk: {ep.counterRisk}
                                 </p>
                                 <p className="text-[11.5px] leading-relaxed text-[#8CC9AA]">
-                                  调整方向：{ep.adaptationTip}
+                                  Suggested Adjustment: {ep.adaptationTip}
                                 </p>
                               </div>
                             ))}
@@ -1331,7 +1330,7 @@ export function PersonalCenterModal({
                       {personaReport.recentSnapshots.length > 0 && (
                         <div className="space-y-2">
                           <div className="text-[11px] text-[#7E8883]">
-                            近期对局轨迹
+                            Recent Hand History
                           </div>
                           <div className="divide-y divide-white/[0.06] border-y border-white/[0.08]">
                             {[...personaReport.recentSnapshots]
@@ -1344,17 +1343,17 @@ export function PersonalCenterModal({
                                 >
                                   <div className="flex items-center gap-2.5 min-w-0">
                                     <span className="font-mono-num text-[#7D8782]">
-                                      第 {snap.handNumber} 局
+                                      Hand {snap.handNumber}
                                     </span>
                                     <span className="truncate text-[#F3F1EC]">
                                       {SESSION_PATTERN_META[
                                         snap.detectedPattern
-                                      ]?.label ?? "均衡难读"}
+                                      ]?.label ?? "Balanced and Unreadable"}
                                     </span>
                                   </div>
                                   <div className="flex items-center gap-3 font-mono-num shrink-0">
                                     <span className="text-[#9AA5A0]">
-                                      精准 {snap.optimalCount} / 失误{" "}
+                                      Optimal {snap.optimalCount} / Mistakes{" "}
                                       {snap.mistakeCount}
                                     </span>
                                     <span
@@ -1387,10 +1386,10 @@ export function PersonalCenterModal({
                 <div className="flex items-center justify-between gap-2 border-b border-white/[0.08] pb-2.5">
                   <div>
                     <span className="text-xs font-semibold text-[#EAE6DC]">
-                      系统头像与自定义形象
+                      System Avatars and Custom Appearance
                     </span>
                     <p className="mt-0.5 text-[11px] text-[#7E8883]">
-                      可选默认姓名头像、内置俱乐部徽章或上传本地图片
+                      Choose a default avatar, a club badge, or upload an image from your device.
                     </p>
                   </div>
 
@@ -1406,7 +1405,7 @@ export function PersonalCenterModal({
                         className="touch-manipulation inline-flex h-8 items-center gap-1 rounded border border-white/[0.12] px-2.5 text-xs text-[#9AA5A0] hover:bg-white/[0.05] hover:text-white transition-colors cursor-pointer"
                       >
                         <RotateCcw className="h-3 w-3" aria-hidden="true" />
-                        <span>恢复默认姓名</span>
+                        <span>Restore Default Avatar</span>
                       </button>
                     )}
                     <button
@@ -1416,7 +1415,7 @@ export function PersonalCenterModal({
                       className="touch-manipulation inline-flex h-8 items-center gap-1.5 rounded border border-white/[0.12] bg-transparent px-3 text-xs font-medium text-[#C6D0CB] hover:border-[#D4A853]/60 hover:bg-white/[0.05] hover:text-[#E8CF96] transition-colors cursor-pointer"
                     >
                       <Upload className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>上传图片</span>
+                      <span>Upload Image</span>
                     </button>
                     <input
                       ref={fileInputRef}
@@ -1479,7 +1478,7 @@ export function PersonalCenterModal({
                           {activeEquippedDef.name}
                         </div>
                         <div className="mt-0.5 text-[11px] text-[#7E8883]">
-                          当前佩戴勋章 ·{" "}
+                          Equipped Badge ·{" "}
                           {ACHIEVEMENT_TIER_LABELS[activeEquippedDef.tier]}
                         </div>
                       </div>
@@ -1487,10 +1486,10 @@ export function PersonalCenterModal({
                   ) : (
                     <div>
                       <div className="text-xs font-medium text-[#C6D0CB]">
-                        暂未佩戴勋章
+                        No Badge Equipped
                       </div>
                       <div className="mt-0.5 text-[11px] text-[#7E8883]">
-                        前往勋章陈列挑选一枚展示在头像旁
+                        Visit Achievements to choose a badge to display beside your avatar.
                       </div>
                     </div>
                   )}
@@ -1502,7 +1501,7 @@ export function PersonalCenterModal({
                   onClick={() => setActiveTab("achievements")}
                   className="touch-manipulation shrink-0 h-8 rounded border border-white/[0.12] bg-transparent px-3.5 text-xs font-medium text-[#E8CF96] hover:border-[#D4A853]/60 hover:bg-white/[0.05] transition-colors cursor-pointer"
                 >
-                  {activeEquippedId ? "更换勋章" : "挑选勋章"}
+                  {activeEquippedId ? "Change Badge" : "Choose a Badge"}
                 </button>
               </div>
             </div>

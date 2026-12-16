@@ -25,12 +25,12 @@ function sortAchievementsByPrestige(ids: AchievementId[]): AchievementId[] {
 export type RankTier = 'bronze' | 'silver' | 'gold' | 'platinum' | 'diamond' | 'master';
 
 export const RANK_TIER_LABELS: Record<RankTier, string> = {
-  bronze: '青铜',
-  silver: '白银',
-  gold: '黄金',
-  platinum: '铂金',
-  diamond: '钻石',
-  master: '大师',
+  bronze: 'Bronze',
+  silver: 'Silver',
+  gold: 'Gold',
+  platinum: 'Platinum',
+  diamond: 'Diamond',
+  master: 'Master',
 };
 
 export interface PlayerLevelInfo {
@@ -82,17 +82,17 @@ const LEVEL_THRESHOLDS: Array<{
   title: string;
   tier: AchievementTier;
 }> = [
-  { minXp: 0, level: 1, title: '新秀牌手', tier: 'bronze' },
-  { minXp: 80, level: 2, title: '常驻牌客', tier: 'bronze' },
-  { minXp: 200, level: 3, title: '俱乐部会员', tier: 'silver' },
-  { minXp: 360, level: 4, title: '读牌熟手', tier: 'silver' },
-  { minXp: 540, level: 5, title: '精算猎手', tier: 'silver' },
-  { minXp: 760, level: 6, title: '底池掌控者', tier: 'gold' },
-  { minXp: 1020, level: 7, title: '桌霸大师', tier: 'gold' },
-  { minXp: 1320, level: 8, title: '高额常客', tier: 'gold' },
-  { minXp: 1650, level: 9, title: '金丝绒元老', tier: 'gold' },
-  { minXp: 2000, level: 10, title: '黑金宗师', tier: 'obsidian' },
-  { minXp: 2600, level: 12, title: '传奇牌圣', tier: 'obsidian' },
+  { minXp: 0, level: 1, title: 'Rookie', tier: 'bronze' },
+  { minXp: 80, level: 2, title: 'Regular', tier: 'bronze' },
+  { minXp: 200, level: 3, title: 'Club Member', tier: 'silver' },
+  { minXp: 360, level: 4, title: 'Card Reader', tier: 'silver' },
+  { minXp: 540, level: 5, title: 'Sharp Analyst', tier: 'silver' },
+  { minXp: 760, level: 6, title: 'Pot Controller', tier: 'gold' },
+  { minXp: 1020, level: 7, title: 'Table Master', tier: 'gold' },
+  { minXp: 1320, level: 8, title: 'High-Stakes Regular', tier: 'gold' },
+  { minXp: 1650, level: 9, title: 'Velvet Veteran', tier: 'gold' },
+  { minXp: 2000, level: 10, title: 'Obsidian Grandmaster', tier: 'obsidian' },
+  { minXp: 2600, level: 12, title: 'Poker Legend', tier: 'obsidian' },
 ];
 
 const BOT_CLUB_PRESETS: Record<string, BotClubPreset> = {

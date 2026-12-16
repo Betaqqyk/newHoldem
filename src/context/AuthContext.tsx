@@ -148,13 +148,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       });
       const data = (await res.json()) as SendOtpResponse;
       if (!res.ok || !data.ok) {
-        const msg = data.error ?? '验证码发送失败，请稍后重试';
+        const msg = data.error ?? 'Could not send the verification code. Please try again.';
         setAuthError(msg);
         return { ok: false, error: msg, retryAfterSec: data.retryAfterSec };
       }
       return data;
     } catch {
-      const msg = '无法连接服务器，请检查网络后再试';
+      const msg = 'Could not connect to the server. Check your network and try again.';
       setAuthError(msg);
       return { ok: false, error: msg };
     } finally {
@@ -186,7 +186,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           profile?: AccountProfile;
         };
         if (!res.ok || !data.ok || !data.token || !data.profile) {
-          setAuthError(data.error ?? '验证码校验失败');
+          setAuthError(data.error ?? 'The verification code is invalid.');
           return null;
         }
         try {
@@ -198,7 +198,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setProfile(data.profile);
         return data.profile;
       } catch {
-        setAuthError('验证请求失败，请检查网络连接');
+        setAuthError('Verification failed. Check your network connection.');
         return null;
       } finally {
         setVerifyingCode(false);
