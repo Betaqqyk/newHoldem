@@ -7,7 +7,7 @@
 <div align="center">
 
 <p>
-  <a href="README.md">简体中文</a> &nbsp;|&nbsp; <strong>English</strong>
+  <a href="README.md">简体中文</a> &nbsp;|&nbsp; <strong>English</strong> &nbsp;|&nbsp; <a href="README.ja.md">日本語</a> &nbsp;|&nbsp; <a href="README.zh-TW.md">繁體中文</a>
 </p>
 
 <h3>The Quiet Tactility of a Private Poker Salon, Built for the Browser</h3>
