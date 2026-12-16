@@ -7,7 +7,7 @@
 <div align="center">
 
 <p>
-  <strong>简体中文</strong> &nbsp;|&nbsp; <a href="README.en.md">English</a>
+  <strong>简体中文</strong> &nbsp;|&nbsp; <a href="README.en.md">English</a> &nbsp;|&nbsp; <a href="README.ja.md">日本語</a> &nbsp;|&nbsp; <a href="README.zh-TW.md">繁體中文</a>
 </p>
 
 <h3>把私人德州俱乐部的克制质感，搬进浏览器</h3>
